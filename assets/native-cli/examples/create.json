@@ -1,0 +1,98 @@
+{
+  "pages": [
+    {
+      "controls": [
+        {
+          "bounds": [
+            30,
+            20,
+            740,
+            65
+          ],
+          "name": "标题",
+          "text": "离线生成工程示例",
+          "type": "label"
+        },
+        {
+          "bounds": [
+            25,
+            90,
+            500,
+            250
+          ],
+          "name": "参数区域",
+          "type": "rectangle"
+        },
+        {
+          "bounds": [
+            40,
+            105,
+            230,
+            145
+          ],
+          "name": "参数说明",
+          "text": "温度设定值（℃）",
+          "type": "label"
+        },
+        {
+          "binding": "设定值",
+          "bounds": [
+            250,
+            105,
+            450,
+            150
+          ],
+          "maximum": 100,
+          "minimum": 0,
+          "name": "温度输入",
+          "type": "numeric-input"
+        },
+        {
+          "bounds": [
+            35,
+            270,
+            750,
+            272
+          ],
+          "name": "分隔线",
+          "type": "line"
+        }
+      ],
+      "name": "主页"
+    },
+    {
+      "controls": [
+        {
+          "bounds": [
+            30,
+            30,
+            740,
+            90
+          ],
+          "name": "说明标题",
+          "text": "此工程由JSON直接写入MCP文件",
+          "type": "label"
+        }
+      ],
+      "name": "说明页"
+    }
+  ],
+  "variables": [
+    {
+      "initial": "25",
+      "name": "设定值",
+      "type": "number",
+      "unit": "℃"
+    },
+    {
+      "initial": "1",
+      "name": "允许",
+      "type": "boolean"
+    },
+    {
+      "initial": "离线示例",
+      "name": "说明",
+      "type": "string"
+    }
+  ]
+}

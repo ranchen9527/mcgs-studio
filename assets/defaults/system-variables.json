@@ -1,0 +1,21 @@
+{
+  "$year": "number",
+  "$month": "number",
+  "$day": "number",
+  "$hour": "number",
+  "$minute": "number",
+  "$second": "number",
+  "$week": "number",
+  "$date": "string",
+  "$time": "string",
+  "$timer": "number",
+  "$runtime": "number",
+  "$pagenum": "number",
+  "$username": "string",
+  "$maxinput": "string",
+  "$mininput": "string",
+  "$orginput": "string",
+  "$curinput": "string",
+  "$pinyininput": "string",
+  "$spellmatch": "string"
+}

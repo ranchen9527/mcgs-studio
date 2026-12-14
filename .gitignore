@@ -1,0 +1,24 @@
+# Python and local tooling
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+.vscode/
+.idea/
+
+# Editor state and generated output
+/editor/projects.json
+/editor/projects_data/
+/local-artifacts/
+history/
+work/
+*.log
+*.jsonl
+*.ldb
+*.laccdb
+*.zip
+.env
+.env.*
+
+# Keep private engineering data outside the repository
+*.[mM][cC][pP]

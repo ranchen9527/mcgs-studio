@@ -1,0 +1,476 @@
+{
+  "tables": [
+    {
+      "table": "Alarm",
+      "rows": 0,
+      "columns": [
+        {
+          "name": "iAlarmID",
+          "type": "DBTYPE_I4"
+        },
+        {
+          "name": "iDataObjID",
+          "type": "DBTYPE_I4"
+        },
+        {
+          "name": "strNote",
+          "type": "DBTYPE_WLONGVARCHAR"
+        },
+        {
+          "name": "iPriority",
+          "type": "DBTYPE_I4"
+        },
+        {
+          "name": "iRepeateNum",
+          "type": "DBTYPE_I4"
+        },
+        {
+          "name": "bAlarmSave",
+          "type": "DBTYPE_BOOL"
+        },
+        {
+          "name": "iRelatePointID",
+          "type": "DBTYPE_I4"
+        },
+        {
+          "name": "iAlmBit",
+          "type": "DBTYPE_I4"
+        },
+        {
+          "name": "fLL",
+          "type": "DBTYPE_R4"
+        },
+        {
+          "name": "fL",
+          "type": "DBTYPE_R4"
+        },
+        {
+          "name": "fH",
+          "type": "DBTYPE_R4"
+        },
+        {
+          "name": "fHH",
+          "type": "DBTYPE_R4"
+        },
+        {
+          "name": "fValue",
+          "type": "DBTYPE_R4"
+        },
+        {
+          "name": "fVH",
+          "type": "DBTYPE_R4"
+        },
+        {
+          "name": "fVL",
+          "type": "DBTYPE_R4"
+        },
+        {
+          "name": "fVV",
+          "type": "DBTYPE_R4"
+        },
+        {
+          "name": "iSavePre",
+          "type": "DBTYPE_I4"
+        },
+        {
+          "name": "iSaveLast",
+          "type": "DBTYPE_I4"
+        },
+        {
+          "name": "iDeleteFlag",
+          "type": "DBTYPE_I4"
+        }
+      ],
+      "account_values_withheld": false
+    },
+    {
+      "table": "Data",
+      "rows": 0,
+      "columns": [
+        {
+          "name": "iDataID",
+          "type": "DBTYPE_I4"
+        },
+        {
+          "name": "strName",
+          "type": "DBTYPE_WVARCHAR"
+        },
+        {
+          "name": "strNote",
+          "type": "DBTYPE_WLONGVARCHAR"
+        },
+        {
+          "name": "strUnit",
+          "type": "DBTYPE_WLONGVARCHAR"
+        },
+        {
+          "name": "iDataType",
+          "type": "DBTYPE_I4"
+        },
+        {
+          "name": "bAutoSave",
+          "type": "DBTYPE_I4"
+        },
+        {
+          "name": "SaveSpan",
+          "type": "DBTYPE_R4"
+        },
+        {
+          "name": "iSaveSpanTime",
+          "type": "DBTYPE_I4"
+        },
+        {
+          "name": "AlarmObjID",
+          "type": "DBTYPE_I4"
+        },
+        {
+          "name": "ArgvObjID",
+          "type": "DBTYPE_I4"
+        },
+        {
+          "name": "strInitValue",
+          "type": "DBTYPE_WLONGVARCHAR"
+        },
+        {
+          "name": "fMaxValue",
+          "type": "DBTYPE_R4"
+        },
+        {
+          "name": "fMinValue",
+          "type": "DBTYPE_R4"
+        },
+        {
+          "name": "iPoint",
+          "type": "DBTYPE_I4"
+        },
+        {
+          "name": "IDs",
+          "type": "DBTYPE_LONGVARBINARY"
+        },
+        {
+          "name": "iPosition",
+          "type": "DBTYPE_I4"
+        },
+        {
+          "name": "iUserNum",
+          "type": "DBTYPE_I4"
+        },
+        {
+          "name": "iDeleteFlag",
+          "type": "DBTYPE_I4"
+        }
+      ],
+      "account_values_withheld": false
+    },
+    {
+      "table": "DDEConnection",
+      "rows": 0,
+      "columns": [
+        {
+          "name": "iID",
+          "type": "DBTYPE_I4"
+        },
+        {
+          "name": "iDataID",
+          "type": "DBTYPE_I4"
+        },
+        {
+          "name": "iDDEOut",
+          "type": "DBTYPE_I4"
+        },
+        {
+          "name": "iDDEIn",
+          "type": "DBTYPE_I4"
+        },
+        {
+          "name": "iDDEConnectionPoint",
+          "type": "DBTYPE_I4"
+        },
+        {
+          "name": "strDDEItem",
+          "type": "DBTYPE_WVARCHAR"
+        },
+        {
+          "name": "iTemp1",
+          "type": "DBTYPE_I4"
+        },
+        {
+          "name": "iTemp2",
+          "type": "DBTYPE_I4"
+        }
+      ],
+      "account_values_withheld": false
+    },
+    {
+      "table": "DDEConnectionPoint",
+      "rows": 0,
+      "columns": [
+        {
+          "name": "iID",
+          "type": "DBTYPE_I4"
+        },
+        {
+          "name": "strName",
+          "type": "DBTYPE_WVARCHAR"
+        },
+        {
+          "name": "lType",
+          "type": "DBTYPE_I4"
+        },
+        {
+          "name": "lbContext",
+          "type": "DBTYPE_LONGVARBINARY"
+        },
+        {
+          "name": "iTemp1",
+          "type": "DBTYPE_I4"
+        },
+        {
+          "name": "iTemp2",
+          "type": "DBTYPE_I4"
+        }
+      ],
+      "account_values_withheld": false
+    },
+    {
+      "table": "SecurityGroup",
+      "rows": 30,
+      "columns": [
+        {
+          "name": "iID",
+          "type": "DBTYPE_I4"
+        },
+        {
+          "name": "strName",
+          "type": "DBTYPE_WVARCHAR"
+        },
+        {
+          "name": "strNote",
+          "type": "DBTYPE_WLONGVARCHAR"
+        },
+        {
+          "name": "iTemp1",
+          "type": "DBTYPE_I4"
+        },
+        {
+          "name": "iTemp2",
+          "type": "DBTYPE_I4"
+        }
+      ],
+      "account_values_withheld": true
+    },
+    {
+      "table": "SecurityUser",
+      "rows": 1,
+      "columns": [
+        {
+          "name": "iID",
+          "type": "DBTYPE_I4"
+        },
+        {
+          "name": "strName",
+          "type": "DBTYPE_WVARCHAR"
+        },
+        {
+          "name": "strPassword",
+          "type": "DBTYPE_WVARCHAR"
+        },
+        {
+          "name": "strNote",
+          "type": "DBTYPE_WLONGVARCHAR"
+        },
+        {
+          "name": "iTemp1",
+          "type": "DBTYPE_I4"
+        },
+        {
+          "name": "iTemp2",
+          "type": "DBTYPE_I4"
+        },
+        {
+          "name": "iAccessRight",
+          "type": "DBTYPE_I4"
+        }
+      ],
+      "account_values_withheld": true
+    },
+    {
+      "table": "Stgy",
+      "rows": 1,
+      "columns": [
+        {
+          "name": "iStgyID",
+          "type": "DBTYPE_I4"
+        },
+        {
+          "name": "strStgyName",
+          "type": "DBTYPE_WVARCHAR"
+        },
+        {
+          "name": "strStgyComment",
+          "type": "DBTYPE_WLONGVARCHAR"
+        },
+        {
+          "name": "lbObjects",
+          "type": "DBTYPE_LONGVARBINARY"
+        },
+        {
+          "name": "iDeleteFlag",
+          "type": "DBTYPE_I4"
+        },
+        {
+          "name": "iCompileFlag",
+          "type": "DBTYPE_I4"
+        }
+      ],
+      "account_values_withheld": false
+    },
+    {
+      "table": "System",
+      "rows": 11,
+      "columns": [
+        {
+          "name": "iID",
+          "type": "DBTYPE_I4"
+        },
+        {
+          "name": "strName",
+          "type": "DBTYPE_WVARCHAR"
+        },
+        {
+          "name": "lbContext",
+          "type": "DBTYPE_LONGVARBINARY"
+        }
+      ],
+      "account_values_withheld": false
+    },
+    {
+      "table": "Trigger",
+      "rows": 3,
+      "columns": [
+        {
+          "name": "iID",
+          "type": "DBTYPE_I4"
+        },
+        {
+          "name": "lStgyID",
+          "type": "DBTYPE_I4"
+        },
+        {
+          "name": "lType",
+          "type": "DBTYPE_I4"
+        },
+        {
+          "name": "lbContext",
+          "type": "DBTYPE_LONGVARBINARY"
+        },
+        {
+          "name": "strNote",
+          "type": "DBTYPE_WLONGVARCHAR"
+        },
+        {
+          "name": "iTemp1",
+          "type": "DBTYPE_I4"
+        },
+        {
+          "name": "iTemp2",
+          "type": "DBTYPE_I4"
+        }
+      ],
+      "account_values_withheld": false
+    },
+    {
+      "table": "WndControl",
+      "rows": 1,
+      "columns": [
+        {
+          "name": "iID",
+          "type": "DBTYPE_I4"
+        },
+        {
+          "name": "strName",
+          "type": "DBTYPE_WVARCHAR"
+        },
+        {
+          "name": "strNote",
+          "type": "DBTYPE_WLONGVARCHAR"
+        },
+        {
+          "name": "lbObjects",
+          "type": "DBTYPE_LONGVARBINARY"
+        },
+        {
+          "name": "iDeleteFlag",
+          "type": "DBTYPE_I4"
+        },
+        {
+          "name": "iCompileFlag",
+          "type": "DBTYPE_I4"
+        }
+      ],
+      "account_values_withheld": false
+    },
+    {
+      "table": "WndDevice",
+      "rows": 1,
+      "columns": [
+        {
+          "name": "iWndDevID",
+          "type": "DBTYPE_I4"
+        },
+        {
+          "name": "strWndDevName",
+          "type": "DBTYPE_WVARCHAR"
+        },
+        {
+          "name": "strWndDevComment",
+          "type": "DBTYPE_WLONGVARCHAR"
+        },
+        {
+          "name": "lbObjects",
+          "type": "DBTYPE_LONGVARBINARY"
+        },
+        {
+          "name": "iDeleteFlag",
+          "type": "DBTYPE_I4"
+        },
+        {
+          "name": "iCompileFlag",
+          "type": "DBTYPE_I4"
+        }
+      ],
+      "account_values_withheld": false
+    },
+    {
+      "table": "WndUser",
+      "rows": 1,
+      "columns": [
+        {
+          "name": "iID",
+          "type": "DBTYPE_I4"
+        },
+        {
+          "name": "strName",
+          "type": "DBTYPE_WVARCHAR"
+        },
+        {
+          "name": "strNote",
+          "type": "DBTYPE_WLONGVARCHAR"
+        },
+        {
+          "name": "lbObjects",
+          "type": "DBTYPE_LONGVARBINARY"
+        },
+        {
+          "name": "iDeleteFlag",
+          "type": "DBTYPE_I4"
+        },
+        {
+          "name": "iCompileFlag",
+          "type": "DBTYPE_I4"
+        }
+      ],
+      "account_values_withheld": false
+    }
+  ]
+}

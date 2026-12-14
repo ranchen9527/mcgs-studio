@@ -1,0 +1,1189 @@
+{
+  "Alarm": {
+    "fields": [
+      {
+        "auto_increment": true,
+        "name": "iAlarmID",
+        "size": 4,
+        "type": 3
+      },
+      {
+        "auto_increment": false,
+        "name": "iDataObjID",
+        "size": 4,
+        "type": 3
+      },
+      {
+        "auto_increment": false,
+        "name": "strNote",
+        "size": 536870910,
+        "type": 203
+      },
+      {
+        "auto_increment": false,
+        "name": "iPriority",
+        "size": 4,
+        "type": 3
+      },
+      {
+        "auto_increment": false,
+        "name": "iRepeateNum",
+        "size": 4,
+        "type": 3
+      },
+      {
+        "auto_increment": false,
+        "name": "bAlarmSave",
+        "size": 2,
+        "type": 11
+      },
+      {
+        "auto_increment": false,
+        "name": "iRelatePointID",
+        "size": 4,
+        "type": 3
+      },
+      {
+        "auto_increment": false,
+        "name": "iAlmBit",
+        "size": 4,
+        "type": 3
+      },
+      {
+        "auto_increment": false,
+        "name": "fLL",
+        "size": 4,
+        "type": 4
+      },
+      {
+        "auto_increment": false,
+        "name": "fL",
+        "size": 4,
+        "type": 4
+      },
+      {
+        "auto_increment": false,
+        "name": "fH",
+        "size": 4,
+        "type": 4
+      },
+      {
+        "auto_increment": false,
+        "name": "fHH",
+        "size": 4,
+        "type": 4
+      },
+      {
+        "auto_increment": false,
+        "name": "fValue",
+        "size": 4,
+        "type": 4
+      },
+      {
+        "auto_increment": false,
+        "name": "fVH",
+        "size": 4,
+        "type": 4
+      },
+      {
+        "auto_increment": false,
+        "name": "fVL",
+        "size": 4,
+        "type": 4
+      },
+      {
+        "auto_increment": false,
+        "name": "fVV",
+        "size": 4,
+        "type": 4
+      },
+      {
+        "auto_increment": false,
+        "name": "iSavePre",
+        "size": 4,
+        "type": 3
+      },
+      {
+        "auto_increment": false,
+        "name": "iSaveLast",
+        "size": 4,
+        "type": 3
+      },
+      {
+        "auto_increment": false,
+        "name": "iDeleteFlag",
+        "size": 4,
+        "type": 3
+      }
+    ],
+    "indexes": [
+      {
+        "columns": [
+          "iAlarmID"
+        ],
+        "name": "IDINDEX",
+        "primary": true,
+        "unique": true
+      }
+    ],
+    "rows": []
+  },
+  "DDEConnection": {
+    "fields": [
+      {
+        "auto_increment": true,
+        "name": "iID",
+        "size": 4,
+        "type": 3
+      },
+      {
+        "auto_increment": false,
+        "name": "iDataID",
+        "size": 4,
+        "type": 3
+      },
+      {
+        "auto_increment": false,
+        "name": "iDDEOut",
+        "size": 4,
+        "type": 3
+      },
+      {
+        "auto_increment": false,
+        "name": "iDDEIn",
+        "size": 4,
+        "type": 3
+      },
+      {
+        "auto_increment": false,
+        "name": "iDDEConnectionPoint",
+        "size": 4,
+        "type": 3
+      },
+      {
+        "auto_increment": false,
+        "name": "strDDEItem",
+        "size": 64,
+        "type": 202
+      },
+      {
+        "auto_increment": false,
+        "name": "iTemp1",
+        "size": 4,
+        "type": 3
+      },
+      {
+        "auto_increment": false,
+        "name": "iTemp2",
+        "size": 4,
+        "type": 3
+      }
+    ],
+    "indexes": [
+      {
+        "columns": [
+          "iID"
+        ],
+        "name": "IDINDEX",
+        "primary": true,
+        "unique": true
+      }
+    ],
+    "rows": []
+  },
+  "DDEConnectionPoint": {
+    "fields": [
+      {
+        "auto_increment": true,
+        "name": "iID",
+        "size": 4,
+        "type": 3
+      },
+      {
+        "auto_increment": false,
+        "name": "strName",
+        "size": 32,
+        "type": 202
+      },
+      {
+        "auto_increment": false,
+        "name": "lType",
+        "size": 4,
+        "type": 3
+      },
+      {
+        "auto_increment": false,
+        "name": "lbContext",
+        "size": 1073741823,
+        "type": 205
+      },
+      {
+        "auto_increment": false,
+        "name": "iTemp1",
+        "size": 4,
+        "type": 3
+      },
+      {
+        "auto_increment": false,
+        "name": "iTemp2",
+        "size": 4,
+        "type": 3
+      }
+    ],
+    "indexes": [
+      {
+        "columns": [
+          "iID"
+        ],
+        "name": "IDINDEX",
+        "primary": true,
+        "unique": true
+      }
+    ],
+    "rows": []
+  },
+  "Data": {
+    "fields": [
+      {
+        "auto_increment": true,
+        "name": "iDataID",
+        "size": 4,
+        "type": 3
+      },
+      {
+        "auto_increment": false,
+        "name": "strName",
+        "size": 32,
+        "type": 202
+      },
+      {
+        "auto_increment": false,
+        "name": "strNote",
+        "size": 536870910,
+        "type": 203
+      },
+      {
+        "auto_increment": false,
+        "name": "strUnit",
+        "size": 536870910,
+        "type": 203
+      },
+      {
+        "auto_increment": false,
+        "name": "iDataType",
+        "size": 4,
+        "type": 3
+      },
+      {
+        "auto_increment": false,
+        "name": "bAutoSave",
+        "size": 4,
+        "type": 3
+      },
+      {
+        "auto_increment": false,
+        "name": "SaveSpan",
+        "size": 4,
+        "type": 4
+      },
+      {
+        "auto_increment": false,
+        "name": "iSaveSpanTime",
+        "size": 4,
+        "type": 3
+      },
+      {
+        "auto_increment": false,
+        "name": "AlarmObjID",
+        "size": 4,
+        "type": 3
+      },
+      {
+        "auto_increment": false,
+        "name": "ArgvObjID",
+        "size": 4,
+        "type": 3
+      },
+      {
+        "auto_increment": false,
+        "name": "strInitValue",
+        "size": 536870910,
+        "type": 203
+      },
+      {
+        "auto_increment": false,
+        "name": "fMaxValue",
+        "size": 4,
+        "type": 4
+      },
+      {
+        "auto_increment": false,
+        "name": "fMinValue",
+        "size": 4,
+        "type": 4
+      },
+      {
+        "auto_increment": false,
+        "name": "iPoint",
+        "size": 4,
+        "type": 3
+      },
+      {
+        "auto_increment": false,
+        "name": "IDs",
+        "size": 1073741823,
+        "type": 205
+      },
+      {
+        "auto_increment": false,
+        "name": "iPosition",
+        "size": 4,
+        "type": 3
+      },
+      {
+        "auto_increment": false,
+        "name": "iUserNum",
+        "size": 4,
+        "type": 3
+      },
+      {
+        "auto_increment": false,
+        "name": "iDeleteFlag",
+        "size": 4,
+        "type": 3
+      }
+    ],
+    "indexes": [
+      {
+        "columns": [
+          "strName"
+        ],
+        "name": "DataName",
+        "primary": false,
+        "unique": true
+      },
+      {
+        "columns": [
+          "iDataID"
+        ],
+        "name": "IDINDEX",
+        "primary": true,
+        "unique": true
+      },
+      {
+        "columns": [
+          "iPosition"
+        ],
+        "name": "POSITION",
+        "primary": false,
+        "unique": true
+      }
+    ],
+    "rows": []
+  },
+  "SecurityGroup": {
+    "fields": [
+      {
+        "auto_increment": true,
+        "name": "iID",
+        "size": 4,
+        "type": 3
+      },
+      {
+        "auto_increment": false,
+        "name": "strName",
+        "size": 32,
+        "type": 202
+      },
+      {
+        "auto_increment": false,
+        "name": "strNote",
+        "size": 536870910,
+        "type": 203
+      },
+      {
+        "auto_increment": false,
+        "name": "iTemp1",
+        "size": 4,
+        "type": 3
+      },
+      {
+        "auto_increment": false,
+        "name": "iTemp2",
+        "size": 4,
+        "type": 3
+      }
+    ],
+    "indexes": [
+      {
+        "columns": [
+          "iID"
+        ],
+        "name": "IDINDEX",
+        "primary": true,
+        "unique": true
+      }
+    ],
+    "rows": [
+      {
+        "iID": 0,
+        "iTemp1": 0,
+        "iTemp2": 0,
+        "strName": "管理员组",
+        "strNote": "成员可以管理所有的权限分配"
+      },
+      {
+        "iID": 1,
+        "iTemp1": 0,
+        "iTemp2": 0,
+        "strName": null,
+        "strNote": null
+      },
+      {
+        "iID": 2,
+        "iTemp1": 0,
+        "iTemp2": 0,
+        "strName": null,
+        "strNote": null
+      },
+      {
+        "iID": 3,
+        "iTemp1": 0,
+        "iTemp2": 0,
+        "strName": null,
+        "strNote": null
+      },
+      {
+        "iID": 4,
+        "iTemp1": 0,
+        "iTemp2": 0,
+        "strName": null,
+        "strNote": null
+      },
+      {
+        "iID": 5,
+        "iTemp1": 0,
+        "iTemp2": 0,
+        "strName": null,
+        "strNote": null
+      },
+      {
+        "iID": 6,
+        "iTemp1": 0,
+        "iTemp2": 0,
+        "strName": null,
+        "strNote": null
+      },
+      {
+        "iID": 7,
+        "iTemp1": 0,
+        "iTemp2": 0,
+        "strName": null,
+        "strNote": null
+      },
+      {
+        "iID": 8,
+        "iTemp1": 0,
+        "iTemp2": 0,
+        "strName": null,
+        "strNote": null
+      },
+      {
+        "iID": 9,
+        "iTemp1": 0,
+        "iTemp2": 0,
+        "strName": null,
+        "strNote": null
+      },
+      {
+        "iID": 10,
+        "iTemp1": 0,
+        "iTemp2": 0,
+        "strName": null,
+        "strNote": null
+      },
+      {
+        "iID": 11,
+        "iTemp1": 0,
+        "iTemp2": 0,
+        "strName": null,
+        "strNote": null
+      },
+      {
+        "iID": 12,
+        "iTemp1": 0,
+        "iTemp2": 0,
+        "strName": null,
+        "strNote": null
+      },
+      {
+        "iID": 13,
+        "iTemp1": 0,
+        "iTemp2": 0,
+        "strName": null,
+        "strNote": null
+      },
+      {
+        "iID": 14,
+        "iTemp1": 0,
+        "iTemp2": 0,
+        "strName": null,
+        "strNote": null
+      },
+      {
+        "iID": 15,
+        "iTemp1": 0,
+        "iTemp2": 0,
+        "strName": null,
+        "strNote": null
+      },
+      {
+        "iID": 16,
+        "iTemp1": 0,
+        "iTemp2": 0,
+        "strName": null,
+        "strNote": null
+      },
+      {
+        "iID": 17,
+        "iTemp1": 0,
+        "iTemp2": 0,
+        "strName": null,
+        "strNote": null
+      },
+      {
+        "iID": 18,
+        "iTemp1": 0,
+        "iTemp2": 0,
+        "strName": null,
+        "strNote": null
+      },
+      {
+        "iID": 19,
+        "iTemp1": 0,
+        "iTemp2": 0,
+        "strName": null,
+        "strNote": null
+      },
+      {
+        "iID": 20,
+        "iTemp1": 0,
+        "iTemp2": 0,
+        "strName": null,
+        "strNote": null
+      },
+      {
+        "iID": 21,
+        "iTemp1": 0,
+        "iTemp2": 0,
+        "strName": null,
+        "strNote": null
+      },
+      {
+        "iID": 22,
+        "iTemp1": 0,
+        "iTemp2": 0,
+        "strName": null,
+        "strNote": null
+      },
+      {
+        "iID": 23,
+        "iTemp1": 0,
+        "iTemp2": 0,
+        "strName": null,
+        "strNote": null
+      },
+      {
+        "iID": 24,
+        "iTemp1": 0,
+        "iTemp2": 0,
+        "strName": null,
+        "strNote": null
+      },
+      {
+        "iID": 25,
+        "iTemp1": 0,
+        "iTemp2": 0,
+        "strName": null,
+        "strNote": null
+      },
+      {
+        "iID": 26,
+        "iTemp1": 0,
+        "iTemp2": 0,
+        "strName": null,
+        "strNote": null
+      },
+      {
+        "iID": 27,
+        "iTemp1": 0,
+        "iTemp2": 0,
+        "strName": null,
+        "strNote": null
+      },
+      {
+        "iID": 28,
+        "iTemp1": 0,
+        "iTemp2": 0,
+        "strName": null,
+        "strNote": null
+      },
+      {
+        "iID": 29,
+        "iTemp1": 0,
+        "iTemp2": 0,
+        "strName": null,
+        "strNote": null
+      }
+    ]
+  },
+  "SecurityUser": {
+    "fields": [
+      {
+        "auto_increment": true,
+        "name": "iID",
+        "size": 4,
+        "type": 3
+      },
+      {
+        "auto_increment": false,
+        "name": "strName",
+        "size": 32,
+        "type": 202
+      },
+      {
+        "auto_increment": false,
+        "name": "strPassword",
+        "size": 32,
+        "type": 202
+      },
+      {
+        "auto_increment": false,
+        "name": "strNote",
+        "size": 536870910,
+        "type": 203
+      },
+      {
+        "auto_increment": false,
+        "name": "iTemp1",
+        "size": 4,
+        "type": 3
+      },
+      {
+        "auto_increment": false,
+        "name": "iTemp2",
+        "size": 4,
+        "type": 3
+      },
+      {
+        "auto_increment": false,
+        "name": "iAccessRight",
+        "size": 4,
+        "type": 3
+      }
+    ],
+    "indexes": [
+      {
+        "columns": [
+          "iID"
+        ],
+        "name": "IDINDEX",
+        "primary": true,
+        "unique": true
+      }
+    ],
+    "rows": [
+      {
+        "iAccessRight": 1,
+        "iID": 0,
+        "iTemp1": 0,
+        "iTemp2": 0,
+        "strName": "负责人",
+        "strNote": "属于管理员组，可以管理权限分配",
+        "strPassword": null
+      }
+    ]
+  },
+  "Stgy": {
+    "fields": [
+      {
+        "auto_increment": true,
+        "name": "iStgyID",
+        "size": 4,
+        "type": 3
+      },
+      {
+        "auto_increment": false,
+        "name": "strStgyName",
+        "size": 32,
+        "type": 202
+      },
+      {
+        "auto_increment": false,
+        "name": "strStgyComment",
+        "size": 536870910,
+        "type": 203
+      },
+      {
+        "auto_increment": false,
+        "name": "lbObjects",
+        "size": 1073741823,
+        "type": 205
+      },
+      {
+        "auto_increment": false,
+        "name": "iDeleteFlag",
+        "size": 4,
+        "type": 3
+      },
+      {
+        "auto_increment": false,
+        "name": "iCompileFlag",
+        "size": 4,
+        "type": 3
+      }
+    ],
+    "indexes": [
+      {
+        "columns": [
+          "iStgyID"
+        ],
+        "name": "IDINDEX",
+        "primary": true,
+        "unique": true
+      }
+    ],
+    "rows": [
+      {
+        "iCompileFlag": 1,
+        "iDeleteFlag": null,
+        "iStgyID": 0,
+        "lbObjects": {
+          "binary": "AwD//wAADgBDU3RyYXRlZ3lCbG9jawAANAAAAAAAAAD//v8EL1SoUlZ7ZXX//v8IU1/7fN9+L1SoUvZl0I9MiAAAAAAAAAAAAAAAAAEAAAAAAAAAAYAAADQAAAAAAAAA//7/BA5U8FP7TqFS//7/CA5U8FMJY/Zlql+vc2diTIgCAAAAAAAAAAEAAAABAAAAAAAAAAGAAAA0AAAAAAAAAP/+/wQAkPpRVntldf/+/whTX/t8334AkPpRTVLQj0yIAAAAAAAAAAACAAAAAQAAAAAAAAA="
+        },
+        "strStgyComment": null,
+        "strStgyName": null
+      }
+    ]
+  },
+  "System": {
+    "fields": [
+      {
+        "auto_increment": true,
+        "name": "iID",
+        "size": 4,
+        "type": 3
+      },
+      {
+        "auto_increment": false,
+        "name": "strName",
+        "size": 32,
+        "type": 202
+      },
+      {
+        "auto_increment": false,
+        "name": "lbContext",
+        "size": 1073741823,
+        "type": 205
+      }
+    ],
+    "indexes": [
+      {
+        "columns": [
+          "iID"
+        ],
+        "name": "IDINDEX",
+        "primary": true,
+        "unique": true
+      },
+      {
+        "columns": [
+          "strName"
+        ],
+        "name": "SystemName",
+        "primary": false,
+        "unique": true
+      }
+    ],
+    "rows": [
+      {
+        "iID": 1,
+        "lbContext": {
+          "binary": "TQBjAGcAcwBQAHIAbwAgADMALgAzAC4ANgAuADYAMwA1ADQAIABTAFAAMQAuADMAAAA="
+        },
+        "strName": "MCGSVER"
+      },
+      {
+        "iID": 2,
+        "lbContext": {
+          "binary": "dlHWTotX91MoADgAMAAwAHgANAA4ADAAKQA6ADgAMAAwADoANAA4ADAAOgAwADoAMgAwADoAMgAwADoAOgA6AIB7U08tTodlOgBsAGkAbgB1AHgAOgAxADoAMAA6ADAAOgAwADoAMQAwADoAMQA2ADcANwA3ADQANwAxADoAMgA1ADUAOgAxADoAMAAAAA=="
+        },
+        "strName": "TPCInfo"
+      },
+      {
+        "iID": 3,
+        "lbContext": {
+          "binary": "NwAwAAAA"
+        },
+        "strName": "MCGSTPCSize"
+      },
+      {
+        "iID": 4,
+        "lbContext": {
+          "binary": "MQAyADYAMwAyADIANQA2AAAA"
+        },
+        "strName": "ProWndBGColor"
+      },
+      {
+        "iID": 5,
+        "lbContext": {
+          "sha256": "7fba62bc1890537ffbfc096f8e3c4fce2dcb1d6b8969af16f6c6aa59a8a1ba01"
+        },
+        "strName": "MCGSLINGUIST"
+      },
+      {
+        "iID": 6,
+        "lbContext": {
+          "binary": "AACAP7ABAAADAP//AAAOAENTdHJhdGVneUJsb2NrAAA0AAAAAAAAAP/+/wQvVKhSVntldf/+/whTX/t8334vVKhS9mXQj0yIAAAAAAAAAAAAAAAAAQAAAAAAAAABgAAANAAAAAAAAAD//v8EDlTwU/tOoVL//v8IDlTwUwlj9mWqX69zZ2JMiAIAAAAAAAAAAQAAAAEAAAAAAAAAAYAAADQAAAAAAAAA//7/BACQ+lFWe2V1//7/CFNf+3zffgCQ+lFNUtCPTIgAAAAAAAAAAAIAAAABAAAAAAAAAAMA//8AAA0AQ1RyaWdnZXJTdGFydAEAAAAAAAAAAAAAAP/+/whTX/t8334vVKhS9mXQj0yIAAAAAAAAAAAAAAAA//8AAAwAQ1RyaWdnZXJMb29wAgAAAAEAAAACAAAA//7/CA5U8FMJY/Zlql+vc2diTIgAAAAAAAAAAAAAAAAAAAMAYOoAAAEAAAABAAAAAAAAAAAAAAAAAAAAAAAAAP//AAALAENUcmlnZ2VyRW5kAwAAAAIAAAABAAAA//7/CFNf+3zffgCQ+lFNUtCPTIgAAAAAAAAAAAAAAAA="
+        },
+        "strName": "StgyAndTrigger"
+      },
+      {
+        "iID": 7,
+        "lbContext": {
+          "binary": "AABAQYwCAAAEAAAA//7/CkkAbgBwAHUAdABTAFQAaQBtAGUA//7/CPt8336FUfpecGVuY/lbYYz//v8AAwAAAAAAgD9kAAAAAAAAAAAAAAAAAAAAAAAAAP////8AAAAA//7/AAAAAAAAAAAAAAAAAAoAAAAAAAAAAAAAAAAAAAD//v8BMAD5AhVQ+QIV0AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD//v8A//7/CkkAbgBwAHUAdABFAFQAaQBtAGUA//7/CPt8336FUfpecGVuY/lbYYz//v8AAwAAAAAAgD9kAAAAAAAAAAAAAAAAAAAAAAAAAP////8AAAAA//7/AAAAAAAAAAAAAAAAAAoAAAAAAAAAAAAAAAAAAAD//v8BMAD5AhVQ+QIV0AAAAAABAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD//v8A//7/CkkAbgBwAHUAdABVAHMAZQByADEA//7/CPt8336FUfpecGVuY/lbYYz//v8AAwAAAAAAgD9kAAAAAAAAAAAAAAAAAAAAAAAAAP////8AAAAA//7/AAAAAAAAAAAAAAAAAAoAAAAAAAAAAAAAAAAAAAD//v8BMAD5AhVQ+QIV0AAAAAACAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD//v8A//7/CkkAbgBwAHUAdABVAHMAZQByADIA//7/CPt8336FUfpecGVuY/lbYYz//v8AAwAAAAAAgD9kAAAAAAAAAAAAAAAAAAAAAAAAAP////8AAAAA//7/AAAAAAAAAAAAAAAAAAoAAAAAAAAAAAAAAAAAAAD//v8BMAD5AhVQ+QIV0AAAAAADAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD//v8A"
+        },
+        "strName": "ObjData"
+      },
+      {
+        "iID": 8,
+        "lbContext": {
+          "binary": "arx0kxgE8D8AAAAAAAAAAP/+/wpyAHkAVwB0AEkASQBaAFMAMgBUAP/+/wShewZ0xlsBeP/+/wpSAHEAZgA2ADkAYQBaAGIATABBAAEAAAAAAAAAAQAAAAEAAAABAAAAAAAAAA=="
+        },
+        "strName": "MCGSEXPIRY"
+      },
+      {
+        "iID": 9,
+        "lbContext": {
+          "binary": "AAAAAA=="
+        },
+        "strName": "MCGS_RECIPE_DATA"
+      },
+      {
+        "iID": 10,
+        "lbContext": {
+          "binary": "AAAAAA=="
+        },
+        "strName": "MCGS_DATABASECONNECT_DATA"
+      },
+      {
+        "iID": 11,
+        "lbContext": {
+          "binary": "ABAAAAAEAAAAAAEAAAAAAAAQAAAIAAAA/////wAUAAAFAAAA"
+        },
+        "strName": "MCGS_DATASAVEOUTERINFO"
+      }
+    ]
+  },
+  "Trigger": {
+    "fields": [
+      {
+        "auto_increment": true,
+        "name": "iID",
+        "size": 4,
+        "type": 3
+      },
+      {
+        "auto_increment": false,
+        "name": "lStgyID",
+        "size": 4,
+        "type": 3
+      },
+      {
+        "auto_increment": false,
+        "name": "lType",
+        "size": 4,
+        "type": 3
+      },
+      {
+        "auto_increment": false,
+        "name": "lbContext",
+        "size": 1073741823,
+        "type": 205
+      },
+      {
+        "auto_increment": false,
+        "name": "strNote",
+        "size": 536870910,
+        "type": 203
+      },
+      {
+        "auto_increment": false,
+        "name": "iTemp1",
+        "size": 4,
+        "type": 3
+      },
+      {
+        "auto_increment": false,
+        "name": "iTemp2",
+        "size": 4,
+        "type": 3
+      }
+    ],
+    "indexes": [
+      {
+        "columns": [
+          "iID"
+        ],
+        "name": "IDINDEX",
+        "primary": true,
+        "unique": true
+      }
+    ],
+    "rows": [
+      {
+        "iID": 1,
+        "iTemp1": null,
+        "iTemp2": null,
+        "lStgyID": 0,
+        "lType": 0,
+        "lbContext": {
+          "binary": "AQAAAAAAAAAAAAAA//7/CFNf+3zffi9UqFL2ZdCPTIgAAAAAAAAAAAAAAAA="
+        },
+        "strNote": "当系统启动时运行"
+      },
+      {
+        "iID": 2,
+        "iTemp1": null,
+        "iTemp2": null,
+        "lStgyID": 1,
+        "lType": 2,
+        "lbContext": {
+          "binary": "AgAAAAEAAAACAAAA//7/CA5U8FMJY/Zlql+vc2diTIgAAAAAAAAAAAAAAAAAAAMAYOoAAAEAAAABAAAAAAAAAAAAAAAAAAAAAAAAAA=="
+        },
+        "strNote": "后台按时循环执行"
+      },
+      {
+        "iID": 3,
+        "iTemp1": null,
+        "iTemp2": null,
+        "lStgyID": 2,
+        "lType": 1,
+        "lbContext": {
+          "binary": "AwAAAAIAAAABAAAA//7/CFNf+3zffgCQ+lFNUtCPTIgAAAAAAAAAAAAAAAA="
+        },
+        "strNote": "当系统退出前运行"
+      }
+    ]
+  },
+  "WndControl": {
+    "fields": [
+      {
+        "auto_increment": true,
+        "name": "iID",
+        "size": 4,
+        "type": 3
+      },
+      {
+        "auto_increment": false,
+        "name": "strName",
+        "size": 32,
+        "type": 202
+      },
+      {
+        "auto_increment": false,
+        "name": "strNote",
+        "size": 536870910,
+        "type": 203
+      },
+      {
+        "auto_increment": false,
+        "name": "lbObjects",
+        "size": 1073741823,
+        "type": 205
+      },
+      {
+        "auto_increment": false,
+        "name": "iDeleteFlag",
+        "size": 4,
+        "type": 3
+      },
+      {
+        "auto_increment": false,
+        "name": "iCompileFlag",
+        "size": 4,
+        "type": 3
+      }
+    ],
+    "indexes": [
+      {
+        "columns": [
+          "iID"
+        ],
+        "name": "IDINDEX",
+        "primary": true,
+        "unique": true
+      },
+      {
+        "columns": [
+          "strName"
+        ],
+        "name": "WndControlName",
+        "primary": false,
+        "unique": true
+      }
+    ],
+    "rows": [
+      {
+        "iCompileFlag": 1,
+        "iDeleteFlag": null,
+        "iID": 1,
+        "lbObjects": {
+          "binary": "AAAAAM3MzMzMHMhA//7/H00AQwBHAFMALQBTAEUAVAAgAEQATwBDAFUATQBFAE4AVAA7AFYARQBSAFMASQBPAE4AIAAwADEALgAwADAAAQAIAP//////////////////////////////////////////AQAIAP//////////////////////////////////////////AwAIAP//////////////////////////////////////////AAAIAP/+/wD//v8A//7/AP/+/wD//v8A//7/AP/+/wD//v8ACAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAIAAAD//v8BQQACAAAAAAAAAAAAAAD//v8A//7/DCEAUwB5AHMAVwBpAG4AZABvAHcAKAApAAAACAD//////////////////////////////////////////wAACAD//v8A//7/AP/+/wD//v8A//7/AP/+/wD//v8A//7/AAgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADAAAA//7/AUEAAAAAAAAAAAAAAAAA//7/AP/+/wAAAAgA//////////////////////////////////////////8AAAgA//7/AP/+/wD//v8A//7/AP/+/wD//v8A//7/BgCQ+lHQj0yIr3ODWP/+/wAIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEAAAAAAAAABAAAAP/+/wFBAAIAAAAAAAAAAAAAAP/+/wD//v8AAAAIAP/+/wD//v8A//7/AP/+/wD//v8A//7/AP/+/wD//v8ACAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEAAAD//v8BQQABAAAAAAAAAAAAAAD//v8A//7/AAAACAD//v8A//7/AP/+/wD//v8A//7/AP/+/wD//v8A//7/AAgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA//7/AUEAAwAAAAAAAAAAAAAA//7/AP/+/wAAAAEA//7/A5d641MwAAEAAQAAAAAAAAAZAAMAAAAAAAgACAAAADtOp2OXeuNTCAAAAAAACAAIAAAAxH4BYOVdC3oIAAIAAAAwAAgAAAAAAAMAAQAAAAMAAAAAAAMAAAAAAAMA/////wMA/////wMA/////wMAWAIAAAMA6AMAAAMAeAMAAAMA/////wMA/////wMA/////wMAAgAAAAMAAQAAAAMA/////wMA/////wMAAwAAAAMAAAAAAAMAAAAAAAAA"
+        },
+        "strName": "主控窗口",
+        "strNote": null
+      }
+    ]
+  },
+  "WndDevice": {
+    "fields": [
+      {
+        "auto_increment": true,
+        "name": "iWndDevID",
+        "size": 4,
+        "type": 3
+      },
+      {
+        "auto_increment": false,
+        "name": "strWndDevName",
+        "size": 32,
+        "type": 202
+      },
+      {
+        "auto_increment": false,
+        "name": "strWndDevComment",
+        "size": 536870910,
+        "type": 203
+      },
+      {
+        "auto_increment": false,
+        "name": "lbObjects",
+        "size": 1073741823,
+        "type": 205
+      },
+      {
+        "auto_increment": false,
+        "name": "iDeleteFlag",
+        "size": 4,
+        "type": 3
+      },
+      {
+        "auto_increment": false,
+        "name": "iCompileFlag",
+        "size": 4,
+        "type": 3
+      }
+    ],
+    "indexes": [
+      {
+        "columns": [
+          "iWndDevID"
+        ],
+        "name": "IDINDEX",
+        "primary": true,
+        "unique": true
+      },
+      {
+        "columns": [
+          "strWndDevName"
+        ],
+        "name": "WndDevName",
+        "primary": false,
+        "unique": true
+      }
+    ],
+    "rows": [
+      {
+        "iCompileFlag": 1,
+        "iDeleteFlag": null,
+        "iWndDevID": 1,
+        "lbObjects": {
+          "binary": "AQAAAADNzMzMzBzIQP/+/x9NAEMARwBTAC0AUwBFAFQAIABEAE8AQwBVAE0ARQBOAFQAOwBWAEUAUgBTAEkATwBOACAAMAAxAC4AMAAwAAAA"
+        },
+        "strWndDevComment": null,
+        "strWndDevName": "设备窗口"
+      }
+    ]
+  },
+  "WndUser": {
+    "fields": [
+      {
+        "auto_increment": true,
+        "name": "iID",
+        "size": 4,
+        "type": 3
+      },
+      {
+        "auto_increment": false,
+        "name": "strName",
+        "size": 32,
+        "type": 202
+      },
+      {
+        "auto_increment": false,
+        "name": "strNote",
+        "size": 536870910,
+        "type": 203
+      },
+      {
+        "auto_increment": false,
+        "name": "lbObjects",
+        "size": 1073741823,
+        "type": 205
+      },
+      {
+        "auto_increment": false,
+        "name": "iDeleteFlag",
+        "size": 4,
+        "type": 3
+      },
+      {
+        "auto_increment": false,
+        "name": "iCompileFlag",
+        "size": 4,
+        "type": 3
+      }
+    ],
+    "indexes": [
+      {
+        "columns": [
+          "iID"
+        ],
+        "name": "IDINDEX",
+        "primary": true,
+        "unique": true
+      },
+      {
+        "columns": [
+          "strName"
+        ],
+        "name": "WndUserName",
+        "primary": false,
+        "unique": true
+      }
+    ],
+    "rows": [
+      {
+        "iCompileFlag": 1,
+        "iDeleteFlag": 0,
+        "iID": 1,
+        "lbObjects": {
+          "binary": "AAAAAM3MzMzMHMhA//7/H00AQwBHAFMALQBTAEUAVAAgAEQATwBDAFUATQBFAE4AVAA7AFYARQBSAFMASQBPAE4AIAAwADEALgAwADAAAAAAAAsBAAACAAAAAE4VAAMAAQAAAAgABgAAAJd641MwAAgAFgAAAOqBmltJTpd641MM/9CPTIj2Ze9TwYkIAAoAAADqgZpbSU6XeuNTAwAAAAAAAwAAAAAAAwAgAwAAAwDgAQAAAwAAAAAAAwABAAAAAwAFAAAAAwAAAAAAAwAAAAAAAwAAAQAAAwABAAAAAwDAwMAAAwAAAAAAAwABAAAAAwAAAAAAAwA0CQAAAwDiAwAA//7/AP/+/wDoAwAA//7/AAAAAAAAAAAAAAAAAP/+/wD//v8A//7/AA0AAAAAAAAAAAAAAAAAAQ0AAAAAAAAAAAAAAAAAAQ0AAAAAAAAAAAAAAAAAAQQAAAAAAAYA/////wAAAAA="
+        },
+        "strName": "窗口0",
+        "strNote": "自定义窗口，运行时可见"
+      }
+    ]
+  }
+}

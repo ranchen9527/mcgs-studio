@@ -1,0 +1,941 @@
+{
+  "schema": 1,
+  "self_excluded": true,
+  "file_count": 186,
+  "runtime_excluded": [
+    "editor/projects.json"
+  ],
+  "descriptor_sha256": "52b83bc9a82699403d2658a80662739a3a9ea2c5d20889709c4e4a786f20b96f",
+  "files": [
+    {
+      "file": ".gitattributes",
+      "bytes": 70,
+      "sha256": "c3da866be828fd27ebb3d662c3822c939c987293771a299bbfed420e6f7bfaf0"
+    },
+    {
+      "file": ".gitignore",
+      "bytes": 321,
+      "sha256": "310cbc69a4b4b7b2738e81abfbe95146e71dd14f0575af19635be652aa6f286b"
+    },
+    {
+      "file": "assets/defaults/component_defaults.json",
+      "bytes": 6611,
+      "sha256": "3ff3454b12a954ad49abf9162dc81876b3481a1742f357e4a6148d496fcf3319"
+    },
+    {
+      "file": "assets/defaults/control_defaults.json",
+      "bytes": 21860,
+      "sha256": "d5368d0ae6ad0fd753a384a324db7f48e7c6fbaf70c6e01307f5395f0e8a270f"
+    },
+    {
+      "file": "assets/defaults/editor_defaults.json",
+      "bytes": 5536,
+      "sha256": "319fdcd1d7e7199743269a4fafec95cf6da1f7ef9d5ae39263e7bac3c8c4de89"
+    },
+    {
+      "file": "assets/defaults/system-variables.json",
+      "bytes": 467,
+      "sha256": "b2a5b33c514685689826310ff3cc8e8fca08c2d46e3673116abb41e9c1e55c0a"
+    },
+    {
+      "file": "assets/defaults/templates336/templates.json",
+      "bytes": 1484,
+      "sha256": "0217c7f0dc7d2c286ca5925193648d82dcdb314de95a9c194e13938eeb98b856"
+    },
+    {
+      "file": "assets/defaults/templates336/位图.bin",
+      "bytes": 1037,
+      "sha256": "eec3b223fb74b1007cfb287c6fc6cc1ede2ada957cbe67f4d6f225e5f3031120"
+    },
+    {
+      "file": "assets/defaults/templates336/动画按钮.bin",
+      "bytes": 2764,
+      "sha256": "364d6d4049f68e3c9530c9d511fd3da07d9074e01212e7bc87365eeb40b4271a"
+    },
+    {
+      "file": "assets/defaults/templates336/动画显示.bin",
+      "bytes": 5598,
+      "sha256": "f396e10a69eb6daabd62c041df4780c7ddea727c090a73b107ffd8ded7936af7"
+    },
+    {
+      "file": "assets/defaults/templates336/历史曲线.bin",
+      "bytes": 2002,
+      "sha256": "1eedc00875b44ee0ebfda5c682caae7043822707a48b22a1e5ac5f114c919b8f"
+    },
+    {
+      "file": "assets/defaults/templates336/圆角矩形.bin",
+      "bytes": 98,
+      "sha256": "36f930fb9b22a49e9ee7e56bc37edeb72c74cf8f739838077b1932fde2d92dc1"
+    },
+    {
+      "file": "assets/defaults/templates336/存盘浏览.bin",
+      "bytes": 810,
+      "sha256": "774299a69dcef529eeb9147e674cf519fbc178721163ec95efd19804a43864a8"
+    },
+    {
+      "file": "assets/defaults/templates336/实时曲线.bin",
+      "bytes": 1090,
+      "sha256": "2e142ded0a9a2d2a2add89710b51fddb66d01d27d98fabee947b4b26a9754e00"
+    },
+    {
+      "file": "assets/defaults/templates336/报警条.bin",
+      "bytes": 362,
+      "sha256": "83b5cfcc149d8d8ea4e0e922e6e22fb0f1f45f4a834240e0120e072290b77a94"
+    },
+    {
+      "file": "assets/defaults/templates336/报警浏览.bin",
+      "bytes": 721,
+      "sha256": "bfc4e703ca2985dbaee49d5fe3ac023d239022808f6c9c7779dca1a0baa04902"
+    },
+    {
+      "file": "assets/defaults/templates336/标准按钮.bin",
+      "bytes": 1779,
+      "sha256": "9c9172cbda68577e0dbf788a5f85022206e948a98032a8fd8f30743a31b3cf9b"
+    },
+    {
+      "file": "assets/defaults/templates336/标签.bin",
+      "bytes": 237,
+      "sha256": "be4aff3119c504ad953e118bac723095dab7d5002438052b35bdda7195e95f0e"
+    },
+    {
+      "file": "assets/defaults/templates336/椭圆.bin",
+      "bytes": 90,
+      "sha256": "1210f4150eb98c2495d6ec266f76d8389e2e732a546a079e7841e484df0bf5e4"
+    },
+    {
+      "file": "assets/defaults/templates336/百分比填充.bin",
+      "bytes": 657,
+      "sha256": "a3f0750af1d8937d3845ad7b130106e44379176f2843beb86a0f265860f27a31"
+    },
+    {
+      "file": "assets/defaults/templates336/直线.bin",
+      "bytes": 90,
+      "sha256": "8fd58eff1462b51741faa3207b717060ff976664c2effc2d6abab990f310e08d"
+    },
+    {
+      "file": "assets/defaults/templates336/矩形.bin",
+      "bytes": 90,
+      "sha256": "ab182dde06fafb7fa48a676b4c2c8c5e9d79f934522cc28fdd4858fe21b28ba5"
+    },
+    {
+      "file": "assets/defaults/templates336/组合框.bin",
+      "bytes": 322,
+      "sha256": "b342d4018a79a4b20bb699ea6ca82e2e2e8250820a4d337c0b629a5b5199bba5"
+    },
+    {
+      "file": "assets/defaults/templates336/输入框.bin",
+      "bytes": 345,
+      "sha256": "fc6e78558de27c6f55ce60d0742c07d023e564caccd1b97c975d0c25d5701330"
+    },
+    {
+      "file": "assets/defaults/templates336/配方.bin",
+      "bytes": 768,
+      "sha256": "1221cc750e19acc5bab0356f1860fd499b301b519f88bf8739290062352daf85"
+    },
+    {
+      "file": "assets/defaults/window_records_336.json",
+      "bytes": 1602,
+      "sha256": "525af11549c2579765cd1f2bfe0c68419b5ee36a9e2f244e23acc8e5dfb83c74"
+    },
+    {
+      "file": "assets/native-cli/examples/create.json",
+      "bytes": 1878,
+      "sha256": "ad3aac08b3e69a81ec439988fab4fbf6ffda016412e4c36d0153f4fde09bd73f"
+    },
+    {
+      "file": "assets/native-cli/references/acceptance.md",
+      "bytes": 524,
+      "sha256": "b2bcd5d8878f6ec4283d5a558a0b922184d28ac2964d6e31fb31bbc1d5c361b0"
+    },
+    {
+      "file": "assets/native-cli/references/editing.md",
+      "bytes": 3488,
+      "sha256": "87d8ccd5c633c75bc6640ecc60fb55bc5f432050bf86056bf41063eec34ca4ec"
+    },
+    {
+      "file": "assets/native-cli/references/runtime.md",
+      "bytes": 1464,
+      "sha256": "8eca0c8da392e846b4e0c9f19b043c120330a4d8f5b4559cb06d4d527684bde2"
+    },
+    {
+      "file": "assets/native-cli/requirements.txt",
+      "bytes": 291,
+      "sha256": "2243177d8c1ed8193286dc07caa736258bea14d2cba30072a88807a8b656d128"
+    },
+    {
+      "file": "assets/native-cli/run.cmd",
+      "bytes": 694,
+      "sha256": "96d9765ad4630503863ade192440c9a3e47c92ca06a8b8c60ef554b80e988a91"
+    },
+    {
+      "file": "assets/native-cli/scripts/database.ps1",
+      "bytes": 11521,
+      "sha256": "ed2873f50fa9ea0d6c974f369016d740a0fb9967bcedf9a0a166c69f94d3184d"
+    },
+    {
+      "file": "assets/native-cli/scripts/mcgs_file.py",
+      "bytes": 25808,
+      "sha256": "3ab631acb529e1fb05e8f968bad073e534dbf20e625547ac8804360f3edb13f5"
+    },
+    {
+      "file": "assets/native-cli/scripts/native_format.py",
+      "bytes": 21582,
+      "sha256": "b65ed1934359a23e42f8aa6ffdf7c1e6e1a0a5d3fc793b344fbf8e9e989b9586"
+    },
+    {
+      "file": "assets/native-cli/setup.ps1",
+      "bytes": 733,
+      "sha256": "ccd7f45454a3a7ebbfecef18d196ef7166480203d10daf3c33fa579f8fa6316a"
+    },
+    {
+      "file": "assets/skeletons/linguist_336.bin",
+      "bytes": 397802,
+      "sha256": "7fba62bc1890537ffbfc096f8e3c4fce2dcb1d6b8969af16f6c6aa59a8a1ba01"
+    },
+    {
+      "file": "assets/skeletons/project_schema_336.json",
+      "bytes": 10089,
+      "sha256": "1ab326f13d0d60aa06b14f7fb06ac26ef27a5735d9faba1d800a386ec0cdc1d0"
+    },
+    {
+      "file": "assets/skeletons/project_seed_336.json",
+      "bytes": 27640,
+      "sha256": "b7a7c54833862d3765b42e0e13e4e1d82d2a14f2ddc413dd7ce0dd66937fc664"
+    },
+    {
+      "file": "assets/system-library/_default/位图_新建默认图片.png",
+      "bytes": 1082,
+      "sha256": "915bfd5541a3ac24751f63e31eceee7ac8015ae1c5c50f5f21b5a9b089786df2"
+    },
+    {
+      "file": "assets/system-library/_default/位图_默认图片.png",
+      "bytes": 1082,
+      "sha256": "915bfd5541a3ac24751f63e31eceee7ac8015ae1c5c50f5f21b5a9b089786df2"
+    },
+    {
+      "file": "assets/system-library/_default/动画按钮_默认图片.png",
+      "bytes": 665,
+      "sha256": "5bca705b837edc89b1ac5dda4101f212aa8f4f6c688de4bafb135bd268f4d58e"
+    },
+    {
+      "file": "assets/system-library/_default/动画按钮_默认图片_1.png",
+      "bytes": 662,
+      "sha256": "ead401b37ae97ce82afceeda3fceeb7badb3e3777faec8f70a2be7fc0702760b"
+    },
+    {
+      "file": "assets/system-library/_default/动画显示_默认图片.png",
+      "bytes": 20972,
+      "sha256": "0c34b76d3a5c4e91bf0baedf3f0d5bc9bd5d06c92a65e40e3d20543343eeb64f"
+    },
+    {
+      "file": "assets/system-library/_default/动画显示_默认图片_1.png",
+      "bytes": 21577,
+      "sha256": "0cc2317dc8932393ced77bdc41827b144f5ad4f45c4a4b083296a44bedccdbd5"
+    },
+    {
+      "file": "assets/system-library/_default/标准按钮_默认图片.png",
+      "bytes": 1028,
+      "sha256": "858d67ee21568809b4fc77a57e63e07e7318f0f0e177cf10566b461050092a12"
+    },
+    {
+      "file": "assets/system-library/_default/组合框_下拉框_默认.png",
+      "bytes": 236,
+      "sha256": "004eeecb23c0d3fdf8aea1087cdf9ade207009f5f49851169c0387278e97f491"
+    },
+    {
+      "file": "assets/system-library/_default/组合框_显示栏_默认.png",
+      "bytes": 327,
+      "sha256": "f7ed45e853260ded1e4a19cb48957b9f72bdd1bf8992ac125dcc9548dbc83f27"
+    },
+    {
+      "file": "assets/system-library/buttons/.gitkeep",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "file": "assets/system-library/frames/.gitkeep",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "file": "assets/system-library/icons/.gitkeep",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "file": "assets/system-library/manifest.json",
+      "bytes": 803,
+      "sha256": "9f01804a98776e06f3635ea3e1e8edcd43c03aae856f35dd88e2a8737bd58957"
+    },
+    {
+      "file": "assets/system-library/README.md",
+      "bytes": 1188,
+      "sha256": "69de3ee422f998cdb6e02a0c00966a19854fe21a3c0206b57aad8e97cf33a001"
+    },
+    {
+      "file": "CHANGELOG.md",
+      "bytes": 1373,
+      "sha256": "0d34d33c6180b77acfffeb167ca48e1ea389620e1662a5fdf0413394756fe420"
+    },
+    {
+      "file": "editor/editor_pages.py",
+      "bytes": 4735,
+      "sha256": "432a51e5adf821d0c5f535d0f2d9184c1efea950ee9ac1f6018e1a9eaf57facd"
+    },
+    {
+      "file": "editor/export_feedback.py",
+      "bytes": 4412,
+      "sha256": "fd765273f4f52fb9fdced3a51a50b1f3d4eb815567679916a9eb2e0ed5ef489f"
+    },
+    {
+      "file": "editor/launch.py",
+      "bytes": 6882,
+      "sha256": "aef972396c2d533996aa425e17aebfd9c229c7e7471ef4024b3e3ff7529c84e3"
+    },
+    {
+      "file": "editor/runtime_paths.py",
+      "bytes": 1436,
+      "sha256": "1032ee7cfe24c9aa1093fb97c64142d7ed8c204f74a3eb1327dccca3f8c0e931"
+    },
+    {
+      "file": "editor/server.py",
+      "bytes": 161786,
+      "sha256": "483d0c12caa00ca1a1382bdb7c0ec7b9042557ba0830fc5cab3d47776b8827a0"
+    },
+    {
+      "file": "editor/start_editor.bat",
+      "bytes": 129,
+      "sha256": "436d9c60fe4068b3fd8c71f670c8702acdeefd865ef514d4020ff78092c58652"
+    },
+    {
+      "file": "editor/start_editor.vbs",
+      "bytes": 873,
+      "sha256": "2b8a3aaaea9f0749848be284c8684b0585b537269a6925a4caf8972f3d95f53a"
+    },
+    {
+      "file": "editor/static/app.js",
+      "bytes": 314559,
+      "sha256": "05eded37c229a922a4400ba0774763ade4f9fbc57afc90f1f920402ab8200148"
+    },
+    {
+      "file": "editor/static/douyin_avatar.png",
+      "bytes": 206257,
+      "sha256": "fcf2557ef9c68152837426566a80cfe1a46300f693237ff0a894089d1d78b990"
+    },
+    {
+      "file": "editor/static/index.html",
+      "bytes": 43867,
+      "sha256": "4d179a01c3ef29c93fe89d4d9399b0804d2ea7c140f6ca6bccdba18478b7acf2"
+    },
+    {
+      "file": "editor/static/realtime.js",
+      "bytes": 50160,
+      "sha256": "d03f59bbc8189faa77ff0ed41de20f8c86deed1edd1ebed533f46ec9fcb46ad9"
+    },
+    {
+      "file": "editor/static/style.css",
+      "bytes": 78877,
+      "sha256": "aff4f05627c1a16b1cec93ec6bca3f0eb92b615f2a7065a02c5d4ff78a5c900a"
+    },
+    {
+      "file": "editor/windows_ui.py",
+      "bytes": 8387,
+      "sha256": "99117519c5e79b7502cc0378b8371beac3a67193d65964524d8a5e182158343f"
+    },
+    {
+      "file": "LICENSE",
+      "bytes": 1085,
+      "sha256": "2a5aa781a223cfdb20e61e5e19be4d03d33c14056aa3c5ba6f7b42bba6779709"
+    },
+    {
+      "file": "README.md",
+      "bytes": 3624,
+      "sha256": "5e4f192d34206ab832b93e14e7a0dc01b3e7ff248357a22d6c8ea0b7d8315328"
+    },
+    {
+      "file": "references/asset-provenance.md",
+      "bytes": 1273,
+      "sha256": "02e78daa1f2663bd7762b89902b94cf9bf9edea5e99e12d28a5b9c0d8e0769a3"
+    },
+    {
+      "file": "references/capabilities.md",
+      "bytes": 10027,
+      "sha256": "47feae98baf571848a573a7e9cddd525fed48e4b298eed2640efcd4c5e0d295e"
+    },
+    {
+      "file": "references/editor-workflow.md",
+      "bytes": 30285,
+      "sha256": "6f7a6a33dd051e7acb5d3e4b56b063b05f86a15596cf26c050b149d7f15e49dd"
+    },
+    {
+      "file": "references/maintenance.md",
+      "bytes": 12129,
+      "sha256": "ea6d9bc5d42cb322375b08ac2aad308e347a8cda76bd35d0e882d6ec761fa03f"
+    },
+    {
+      "file": "references/mcp-verification.md",
+      "bytes": 12152,
+      "sha256": "0df52c3248d5c2a6ba6264176813d92c4baabeb4014ab5fda378022c12228538"
+    },
+    {
+      "file": "references/project-json.md",
+      "bytes": 12634,
+      "sha256": "afbe89b3263296197470199fe2575b2af2462d3cba0029a0193fcfc9ae9f6d0a"
+    },
+    {
+      "file": "references/ui-design.md",
+      "bytes": 18019,
+      "sha256": "d428727ddf40f37775db014218d33a621aa7ecc2305f473051e546593af86aa6"
+    },
+    {
+      "file": "references/workflow-checks.md",
+      "bytes": 8188,
+      "sha256": "a53ae22eef8f583f2ee367b6bcd5f902554663f9d864c56bdb1110e2bca0bb6c"
+    },
+    {
+      "file": "run.ps1",
+      "bytes": 780,
+      "sha256": "e56c227eb0dc6fd61a38e16682927ac043156e1ce1554907abcf3d6c0b62a960"
+    },
+    {
+      "file": "scripts/ace-runtime.ps1",
+      "bytes": 2079,
+      "sha256": "119c0678a03f3c74f26a5b86296f4e8d13655f860226fbe675264a738a84eba2"
+    },
+    {
+      "file": "scripts/add_control_from_template.py",
+      "bytes": 7118,
+      "sha256": "e8841f0af1431d38ec58472e9e349a5c640b80eb2313a3b7f96e463fd2e4cb3f"
+    },
+    {
+      "file": "scripts/asset_crop.py",
+      "bytes": 12151,
+      "sha256": "421d0533727b79c2fd31e1a425e3de0457ae065bc12eb969f7d63d27eddc1ace"
+    },
+    {
+      "file": "scripts/asset_states.py",
+      "bytes": 9948,
+      "sha256": "afc6ce0f610e63e8ebe0d6301cfe9156af7eceacf1e4b1e251e05d39ae90262a"
+    },
+    {
+      "file": "scripts/binding_reader.py",
+      "bytes": 11029,
+      "sha256": "67eb5a15cca2913160bfe2be73d20a8bda695aee692ec5f203de47fbeb26e0df"
+    },
+    {
+      "file": "scripts/build_release.py",
+      "bytes": 5156,
+      "sha256": "62eb17d33d9bfc747f98292d6c5cff3c5ba299a7e535517334ee0d1d988735d6"
+    },
+    {
+      "file": "scripts/build_review.py",
+      "bytes": 7313,
+      "sha256": "5b8607e7f4ff21ae77e4a5dbdb57aeab30f4e03e478f45f39267b9458492dd8d"
+    },
+    {
+      "file": "scripts/check_all.py",
+      "bytes": 5804,
+      "sha256": "222b959c4f08c9566591fc0ce5010692222a107a018808bcd31dd19cafed1c02"
+    },
+    {
+      "file": "scripts/check_architecture.py",
+      "bytes": 8316,
+      "sha256": "f3f705a1b845bc95b9163d7a97a045aa311a9ccca00677b6119cc1f42a6673e4"
+    },
+    {
+      "file": "scripts/check_doc_vs_skill.py",
+      "bytes": 2146,
+      "sha256": "a2de277ee9f8930ab925aa87b2ebedd48f17c110afec7b6693cf4b8337f6c8fb"
+    },
+    {
+      "file": "scripts/check_editor_frontend.cjs",
+      "bytes": 17218,
+      "sha256": "31acc4fffab06fb278f8cdeafea62c63dc52ba8e715833281072bca8b442b769"
+    },
+    {
+      "file": "scripts/check_editor_launch.py",
+      "bytes": 3816,
+      "sha256": "ba89ba4881a4d7177c41e131ce95083078551638a44c6be77619e6a4e091bcc0"
+    },
+    {
+      "file": "scripts/check_fields.py",
+      "bytes": 8445,
+      "sha256": "60579a37234fc2e373bba306d651e152fbae0b427f4bdcf4461287abb84f8083"
+    },
+    {
+      "file": "scripts/check_full_creation_features.py",
+      "bytes": 7845,
+      "sha256": "4711aa24e915f15dcf6a4320a9408230ff30e3b83a201909ae7ce2d215433426"
+    },
+    {
+      "file": "scripts/check_hidden_export.py",
+      "bytes": 2151,
+      "sha256": "943c1a008d2938ef4beb3f1128e60d85a538a74a78b67937d7d0161d307b5907"
+    },
+    {
+      "file": "scripts/check_layout.py",
+      "bytes": 14664,
+      "sha256": "76e1bf5d63e34f4f918a08f6af1e5e8f0f615f1d4d75dde6d38d350d2ce1d697"
+    },
+    {
+      "file": "scripts/check_optimization_layout.py",
+      "bytes": 3181,
+      "sha256": "9f7137bce22ebd898bda4b66712f70e810bcab0a0c0be16f9707e51b3b0eee05"
+    },
+    {
+      "file": "scripts/check_powershell.ps1",
+      "bytes": 944,
+      "sha256": "7af8351027a23cf0c9a935d4db4f9c8b93429c61c526601018d4b5f1cc15cdce"
+    },
+    {
+      "file": "scripts/check_rebuild_roundtrip.py",
+      "bytes": 2258,
+      "sha256": "a0dbcc1af95632586c3f89406b0b607e7b8c3a527fb39e1451760d1e3f2bedaf"
+    },
+    {
+      "file": "scripts/check_repository.py",
+      "bytes": 16248,
+      "sha256": "77aeadf7f94724fc52b668cdb39ee58b960b4e484e9abb6a2886360cc884aa4c"
+    },
+    {
+      "file": "scripts/check_source_contract.py",
+      "bytes": 7873,
+      "sha256": "3335c9708063da7dc60c493b8d1ff07614ec5d7fbea991070e3598855a2eb602"
+    },
+    {
+      "file": "scripts/check_spec.py",
+      "bytes": 20292,
+      "sha256": "70f8bb2dff8da17aa04b035d205bc697bff1cbe938882ec69fbc90709b427412"
+    },
+    {
+      "file": "scripts/check_style.py",
+      "bytes": 10504,
+      "sha256": "4916fe8401329c1e96d05ec65e86c90fdf875d31587bbe72f4e1af4359845aca"
+    },
+    {
+      "file": "scripts/check_text.py",
+      "bytes": 8886,
+      "sha256": "d0440e77a938b6787ea87921d66758c0c9293aa58fb15f846cd62aed16a40024"
+    },
+    {
+      "file": "scripts/check_window_background.py",
+      "bytes": 1024,
+      "sha256": "df664a9287deb240866f354506b9605192b09b9159732f0a12af23645e48fd1c"
+    },
+    {
+      "file": "scripts/click_actions.py",
+      "bytes": 11703,
+      "sha256": "94c4e42a3fa065a57d31f39c9606870cf0b2e77a5d351856fe724187a048c1e4"
+    },
+    {
+      "file": "scripts/converter/convert.py",
+      "bytes": 103401,
+      "sha256": "b30960d2289e542a72872ac6b9338f490615d5ac0c630618eb63640e47cc5f6f"
+    },
+    {
+      "file": "scripts/converter/convert_create.py",
+      "bytes": 28284,
+      "sha256": "7566ce00c51616a695622c96ca9095c78ab8d4435d2262ae874094a72d3d6595"
+    },
+    {
+      "file": "scripts/converter/convert_incremental.py",
+      "bytes": 19163,
+      "sha256": "593ac17edebe56175ffd685f5b0cf3b09d133f9fafd1ee612ce3fec46ba1e9cc"
+    },
+    {
+      "file": "scripts/converter/fast_inspect.py",
+      "bytes": 4185,
+      "sha256": "a401bdaf0ec034ecd09d71acbcb490a4fb02051ddfd1b7d4a2e9831aa7da9931"
+    },
+    {
+      "file": "scripts/converter/group_split.py",
+      "bytes": 12224,
+      "sha256": "073b73290d1ddd2b70dfc0470180cbd4c85eaa245d0e668e394da394a6529d33"
+    },
+    {
+      "file": "scripts/converter/incremental_windows.py",
+      "bytes": 10809,
+      "sha256": "d666dd2eea3df5216600dda5223c658c585d0dbcb7f454f36348132f4e236b10"
+    },
+    {
+      "file": "scripts/converter/mcp_sync.py",
+      "bytes": 51021,
+      "sha256": "01311d27007bc73aac56fb910aabb6008dc37370e64d90b41aaf0d0df1973401"
+    },
+    {
+      "file": "scripts/converter/planned_create.py",
+      "bytes": 8202,
+      "sha256": "2682d799ba04c55cfba4fde4c21933a734207b0ce658f3bc611c24b079d056f3"
+    },
+    {
+      "file": "scripts/converter/prepare_windows.py",
+      "bytes": 843,
+      "sha256": "e1c6bc55be8654748cdbb5b2355559c3f780b64cad35617ea74ebe0acfd589a7"
+    },
+    {
+      "file": "scripts/converter/project_resolution.py",
+      "bytes": 1519,
+      "sha256": "3a9f4294d54ebbbe95ebafee96ef9b7b2ecb574c6b051da8e0fb6e19d7cfa1c2"
+    },
+    {
+      "file": "scripts/converter/retained_project.py",
+      "bytes": 2426,
+      "sha256": "75b07857aa713570485ca9399293360c57f72621e478465e0132aeb34203bd99"
+    },
+    {
+      "file": "scripts/converter/sync_properties.py",
+      "bytes": 18950,
+      "sha256": "24344eee632a9d4a8090d0e13338f840c1cce3e779a5b6c42753219adaece78f"
+    },
+    {
+      "file": "scripts/crop_precise.py",
+      "bytes": 5517,
+      "sha256": "391095142397f340f5405073a1611f83bdcd727ac2b233dbd81cdf350903bfb9"
+    },
+    {
+      "file": "scripts/editor_defaults.py",
+      "bytes": 513,
+      "sha256": "897a564a070ca2bf154912140f81d48b9c7ae947bcc74f90dcd27ee5f637be7a"
+    },
+    {
+      "file": "scripts/expression_source.py",
+      "bytes": 659,
+      "sha256": "916b14b991d7ea83be56b430bae7fb50b9d64173312051e4bed6a877859339cf"
+    },
+    {
+      "file": "scripts/html2png.py",
+      "bytes": 7307,
+      "sha256": "726792403760dd6d1302587d037f1f56473f7bd4f7f94765387b6a2a1478bccf"
+    },
+    {
+      "file": "scripts/label_output_format.py",
+      "bytes": 1931,
+      "sha256": "5dbf0daecc47337778a0d27a189d3c44736082d20a1a5fbeb8ab244a0d1415be"
+    },
+    {
+      "file": "scripts/make_button_faces.py",
+      "bytes": 1777,
+      "sha256": "cfb11534d4dc7fd623ebf01b3fb36871ebf7bed407f8ce7de70c3f93330bf320"
+    },
+    {
+      "file": "scripts/mcp_backup.py",
+      "bytes": 3072,
+      "sha256": "b81b542298eda0255126b49c5dee2c42d0edeafaf664c513a9c72dd6ac7aa25b"
+    },
+    {
+      "file": "scripts/native/anim_vissec.py",
+      "bytes": 6170,
+      "sha256": "921919e895b1c52493d7b1d91a41e44f9fc824d36697544d40819df920b03340"
+    },
+    {
+      "file": "scripts/native/appearance_patch.py",
+      "bytes": 54866,
+      "sha256": "7b8dfdb9e20df940bc2148c8ec05775c74d2a3e1edfacc9401a9a80c25544223"
+    },
+    {
+      "file": "scripts/native/blob_locator.py",
+      "bytes": 3528,
+      "sha256": "e24146de3287677e227067c0c896395cbfcb72e81c2d010c8bb594afcf8cab9a"
+    },
+    {
+      "file": "scripts/native/combo_history_style.py",
+      "bytes": 7945,
+      "sha256": "3493a144f9b66afc33b0559cc99f0bba03836d8d6b0f9777ec33a3a330db17c5"
+    },
+    {
+      "file": "scripts/native/common_properties.py",
+      "bytes": 1813,
+      "sha256": "aeb345650a7ff2dc48059c2ccf21095ed62b5daadd2d7890fdfd19342c8373f9"
+    },
+    {
+      "file": "scripts/native/control_patch.py",
+      "bytes": 66385,
+      "sha256": "65ad63fce0442ba961271d6bb658d03d75557356ff96112f0fe08e696dc3ee98"
+    },
+    {
+      "file": "scripts/native/default_control_params.py",
+      "bytes": 9890,
+      "sha256": "1d7fcdd8fe5f4642e25aa5f241add8f47113e2191f05ab11a1597aaac3b92450"
+    },
+    {
+      "file": "scripts/native/direct_apply.py",
+      "bytes": 5628,
+      "sha256": "5322b74df5a99316ccfda13d74c65c7c26331a43638cbc67ca1e6190da9ee6d6"
+    },
+    {
+      "file": "scripts/native/intrinsic_properties.py",
+      "bytes": 4944,
+      "sha256": "b743e4a8cccf9691c53b43181cca433a2a77a183c584aea92301ee92107afa4d"
+    },
+    {
+      "file": "scripts/native/label_create.py",
+      "bytes": 30381,
+      "sha256": "f1e47a6aaa521fff4d75b7d36629ddba8fa5b2c0d1b0e7100e53aacca88dd254"
+    },
+    {
+      "file": "scripts/native/mcgs_native_zip.py",
+      "bytes": 1255,
+      "sha256": "0ab91c5ed82acae2bee8c65b86a2b49cbaf0895890fd53ba08d740d8974c9d0c"
+    },
+    {
+      "file": "scripts/native/mcgs_recipe_strategy.py",
+      "bytes": 16396,
+      "sha256": "886f9683ef0c9b31b6cb77eb0217d1f5ea2d8d9945797604b6b9d74bfacbef2b"
+    },
+    {
+      "file": "scripts/native/mcgs_skeleton_336.py",
+      "bytes": 2308,
+      "sha256": "a99eade0c3d521f419d1bf19fcbc1ca250b0c5b0d7a26732637b7121c6b4b3ea"
+    },
+    {
+      "file": "scripts/native/mcgs_strategy_templates_336.py",
+      "bytes": 1632,
+      "sha256": "c4fa5123904b8c7ffba8989cdf432e702bd68bfef0dee1764eb16bbe881adf0b"
+    },
+    {
+      "file": "scripts/native/mcgs_templates_336.py",
+      "bytes": 48471,
+      "sha256": "065f14fe6c8f632e9746ba7be671cd9ca13328ce7a6c5df1fc39e1611725b74e"
+    },
+    {
+      "file": "scripts/native/mcs_button_control.py",
+      "bytes": 19447,
+      "sha256": "0aaf9c32523ef39465b709fab12345cc1d81e3639cb55c074f0bc771c65ac865"
+    },
+    {
+      "file": "scripts/native/mcs_file_browser.py",
+      "bytes": 2394,
+      "sha256": "dccc4ac50da58442f80322609dea81427517b9bc4c427427720e694a4e7103a3"
+    },
+    {
+      "file": "scripts/native/mcs_input_text.py",
+      "bytes": 18228,
+      "sha256": "aff9cf8120807597f05d9c3cc33b34fa9f78de4516c6af1c01e6bfd71c45866e"
+    },
+    {
+      "file": "scripts/native/mcs_plugin_controls.py",
+      "bytes": 7693,
+      "sha256": "eb50be1bb7b8d315bbbacf9e8e07e8ed7c3dc9af15f65a86cf12a2e3fbc6e248"
+    },
+    {
+      "file": "scripts/native/mcs_recipe_association.py",
+      "bytes": 3730,
+      "sha256": "639d522252590610fbef33170133fa2d8e3a97b9891b2ad68251e56b5cd73304"
+    },
+    {
+      "file": "scripts/native/mcs_window_archive.py",
+      "bytes": 7445,
+      "sha256": "551222ad4a871ec493082eb354ff5b8c10ac61a36f01a642c3c0663330437ed7"
+    },
+    {
+      "file": "scripts/native/text_fit.py",
+      "bytes": 7367,
+      "sha256": "c6943313344e784d464743d985d6709aba1b381133bc198dcc5c8133df7c5118"
+    },
+    {
+      "file": "scripts/native/window_add.py",
+      "bytes": 5491,
+      "sha256": "7d4284dd21cc7efbe7002529a3febf641c7f7eb57df9593ed4c56787b881f4c4"
+    },
+    {
+      "file": "scripts/native/window_props_patch.py",
+      "bytes": 6188,
+      "sha256": "98f9ef1045053413df8399a7e56d0bf2c49fc4081f1d170d4b499f2b7d597e4c"
+    },
+    {
+      "file": "scripts/native/wndcontrol_startup.py",
+      "bytes": 4566,
+      "sha256": "6052e75d8d6531a2f9f4847c71fe5254f40f3027998686a72a9e581ad7706ec1"
+    },
+    {
+      "file": "scripts/native/原生界面样式.py",
+      "bytes": 35565,
+      "sha256": "0387b124b195ac2622eea004ca94f70450316fdce47853ca967d576931af23ad"
+    },
+    {
+      "file": "scripts/native/原生趋势样式.py",
+      "bytes": 3243,
+      "sha256": "a63763a88475ef51491474326c3ab9e0c7a2c95609346be14b0a74f09cf50459"
+    },
+    {
+      "file": "scripts/native/可见动画归档.py",
+      "bytes": 7136,
+      "sha256": "9da472a08330f9318a38fc1f24572b592b5280d64db747dbea345b90ee674f54"
+    },
+    {
+      "file": "scripts/native/可见动画通用.py",
+      "bytes": 6833,
+      "sha256": "88876ceaf458baa47da6f9fecbe9c5a7d7f751e56e002c106519b9fc93906d1c"
+    },
+    {
+      "file": "scripts/native/当前存盘浏览样式.py",
+      "bytes": 3173,
+      "sha256": "12e5ab04a01eba022025a4dca6602d5dbaad7eaffa870612111f722749c11d58"
+    },
+    {
+      "file": "scripts/native/报警条原生样式.py",
+      "bytes": 5292,
+      "sha256": "ce7e10c16f668ddaa82d213ab6e0f6208ebeea53b3fcde481e7a13e23ea69549"
+    },
+    {
+      "file": "scripts/native/报警表原生样式.py",
+      "bytes": 5933,
+      "sha256": "533bfa0573343d31e68a58fc8f4cce0ed0d48fc8f2fef9a44545371e83c2b32f"
+    },
+    {
+      "file": "scripts/native/窗口事件归档.py",
+      "bytes": 3767,
+      "sha256": "d5f06843ef4c1a42bdc703fd75870f53f8ff8d751ca78f289eae6e4e507b7241"
+    },
+    {
+      "file": "scripts/native/组合框安全属性.py",
+      "bytes": 3993,
+      "sha256": "86087c58cb1a5343a35eb896028ed067e6f7c6e6051e8e77b9e86dd83a7eb1b8"
+    },
+    {
+      "file": "scripts/native_tool.py",
+      "bytes": 85378,
+      "sha256": "5f18bea32a04c9e2576284abce8b629c89167d027dabb61127f79ffc43023dfb"
+    },
+    {
+      "file": "scripts/path_resolve.py",
+      "bytes": 4620,
+      "sha256": "2a8864845839e346ea3c230dcb9eb5dff685ae56c2a7a039ff96178f231ba684"
+    },
+    {
+      "file": "scripts/pipeline/ctrl_fields.py",
+      "bytes": 9333,
+      "sha256": "bf33a58e66d630452b6fa056d6f8250f4393d76f58e3bbebc5c42a9253f1950d"
+    },
+    {
+      "file": "scripts/pro_project.ps1",
+      "bytes": 13033,
+      "sha256": "3bdfa32a22e8106f6a31ac5e384f5597c994faeaa6578b238edac3ffe38fe6e0"
+    },
+    {
+      "file": "scripts/probe_rects.py",
+      "bytes": 4028,
+      "sha256": "6ac2e7476407e055ad4942e3c63905fa510da87d3314c485cb58473798a5ba99"
+    },
+    {
+      "file": "scripts/source_contract.py",
+      "bytes": 15178,
+      "sha256": "6191894ee1cb8d16f8b4fd7386ed9810836dcea64e304d2627b1ee1252249a0f"
+    },
+    {
+      "file": "scripts/spec2_to_source.py",
+      "bytes": 31812,
+      "sha256": "7168cf597800cf895ac5bee38c3685f9235e61e04294e27809e039c50b6770a6"
+    },
+    {
+      "file": "scripts/strategy_transaction.ps1",
+      "bytes": 6916,
+      "sha256": "0c6bd486ebc4d98b7606e2cc5c9dada0b30f3738e69c593b704713acaa02e660"
+    },
+    {
+      "file": "scripts/tests/verify_alignment.py",
+      "bytes": 3044,
+      "sha256": "814b8a79c9f944b7f2e9d2eddb8570b698c88cf2c7edf24ea2e54f20bebfbf16"
+    },
+    {
+      "file": "scripts/tests/verify_control_colors.py",
+      "bytes": 1845,
+      "sha256": "156b1ba0e9d53d1a14a28e6151f34ae5d8e808a3179e4bad5ff574af88674c45"
+    },
+    {
+      "file": "scripts/tests/verify_window_records.py",
+      "bytes": 1193,
+      "sha256": "8c93d6a779ad0cefbf908b62bbec2472893bc3c115167a3a49792918cb17ab6b"
+    },
+    {
+      "file": "scripts/text_policy.py",
+      "bytes": 2274,
+      "sha256": "4ebc3f2b9ce459194c8340d804bcec1c9d921d5bf5e208d68182608013ea8f2b"
+    },
+    {
+      "file": "scripts/text_preview.py",
+      "bytes": 6073,
+      "sha256": "7cbd0fea5d8758bbd78864aae86c8e9c81820753055332f1b2c8f4e2b3eade10"
+    },
+    {
+      "file": "scripts/transaction_common.ps1",
+      "bytes": 8829,
+      "sha256": "dccfe655c2d951d34998c275fe3e8bc78950c51c7a40e68186caf87665b8c5e4"
+    },
+    {
+      "file": "scripts/validate_strategy_plan.py",
+      "bytes": 2853,
+      "sha256": "cf684269a996fcd12fbfe48396facc5fcf3de15ddf5a70caed701b911a2a185a"
+    },
+    {
+      "file": "scripts/variable_properties.py",
+      "bytes": 5966,
+      "sha256": "a2149f50449ea7013b7c31452f41309af761ab136e25e903f2ec6a402b661d18"
+    },
+    {
+      "file": "scripts/verify_anim_export.py",
+      "bytes": 9035,
+      "sha256": "31a0d615e893af048695104864fd43c2f4064c58e50b6aa51215db102502e08a"
+    },
+    {
+      "file": "scripts/verify_builtin_vars.py",
+      "bytes": 3833,
+      "sha256": "5bcbf862a672d705f735e187c63637d2f3254735565e748df97947077ff2385b"
+    },
+    {
+      "file": "scripts/verify_button_actions_export.py",
+      "bytes": 3390,
+      "sha256": "e662c8b7cbb7fa40ca4f1724109d4c284e239288203871f6ff8d28ef685c5563"
+    },
+    {
+      "file": "scripts/verify_component_export.py",
+      "bytes": 6154,
+      "sha256": "62146f92931d72cf15b70dffd427af7d2126ced1eec097dbe798e47950ef48c4"
+    },
+    {
+      "file": "scripts/verify_input_export.py",
+      "bytes": 7200,
+      "sha256": "67483a9c5eb7165d84412130efefa2523ccd74297e29b071f1816f3a2d6dfaf0"
+    },
+    {
+      "file": "scripts/verify_intrinsic_export.py",
+      "bytes": 8143,
+      "sha256": "1929dc7fe0ecf2ac170e0ef030a3fe98674824126079429e243caa73dbd00f61"
+    },
+    {
+      "file": "scripts/verify_menu_state.py",
+      "bytes": 5333,
+      "sha256": "6e253579978e2a4eb30e0786b7606e546e82f75e73c11cde08ddfbd69ed5cda7"
+    },
+    {
+      "file": "scripts/verify_rebuild_equivalence.py",
+      "bytes": 5010,
+      "sha256": "959c250b8962385eb52e351355805a520473265dc1e9bbac6d1e615132eece46"
+    },
+    {
+      "file": "scripts/verify_startup_actions.py",
+      "bytes": 5813,
+      "sha256": "5fef2032a0777d8a0e6cdfe3573a757f113958008b705f83b15c3bd02b120d63"
+    },
+    {
+      "file": "scripts/visibility.py",
+      "bytes": 5686,
+      "sha256": "d9e4ad1663d7cd6a05b45b1e054e550aff2bb49e14c341e571e2a9f4b9972ca2"
+    },
+    {
+      "file": "scripts/window_transaction.ps1",
+      "bytes": 7826,
+      "sha256": "df6143e4ab6b30e93d5014348f8be952da43f7c261fc5a4f100aa79c32b8096c"
+    },
+    {
+      "file": "SKILL.md",
+      "bytes": 11622,
+      "sha256": "60d0201d9a59f9230c4d6885039899a8aeeecdef3fc4952906f6ff42c9500ada"
+    },
+    {
+      "file": "VERSION.txt",
+      "bytes": 1102,
+      "sha256": "7cbb11be1d5b18d7022433f4a0fb432b6b0e284b23855e261383f1a5713e32c2"
+    }
+  ]
+}

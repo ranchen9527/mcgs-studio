@@ -1,0 +1,1152 @@
+{
+ "schema": 1,
+ "generated": "2026-11-10",
+ "source": {
+  "basis": "Mcgs Studio 3.3.6 构件记录（按工程格式整理）",
+
+  "version": "McgsPro 3.3.6.6354 SP1.3",
+  "windows": 3,
+  "controls": 18,
+  "kinds": 16,
+  "note": "按工程格式整理的字段默认值。"
+ },
+ "button_state_map": {
+  "text": {
+   "up": "properties.caption",
+   "down": "tail.caption"
+  },
+  "font": {
+   "up": "properties.font",
+   "down": "tail.font"
+  },
+  "text_color": {
+   "up": "words[5]",
+   "down": "caption_words[1]"
+  },
+  "fill_color": {
+   "up": "words[6]",
+   "down": "words[1]"
+  },
+  "border_color": {
+   "up": "words[7]",
+   "down": "words[2]"
+  },
+  "fill_switch": {
+   "up": "words[8]",
+   "down": "words[10]"
+  },
+  "border_switch": {
+   "up": "words[9]",
+   "down": "words[11]"
+  },
+  "align_h": {
+   "up": "words[12]",
+   "down": "alignment[0]"
+  },
+  "align_v": {
+   "up": "words[13]",
+   "down": "alignment[1]"
+  },
+  "image_gate": {
+   "up": "words[0]=1 + 内层 properties.picture",
+   "down": "外层 picture 非 mode3（mode2 空记录=勾选未选图）"
+  },
+  "inner_image_gate": "words[16]（跟随 words[0]）",
+  "same_attr": "reserved 第 2 袋第 2 个 u32 = reserved+0x2E（0=不勾/1=勾）",
+  "same_image": "无独立标志位；默认不勾，两状态图分开存"
+ },
+ "doc_overrides": [],
+ "controls": [
+  {
+   "key": "0x5009",
+   "kind": "0x5009",
+   "name": "位图",
+   "sample_name": "控件5",
+   "window": "窗口0",
+   "window_index": 0,
+   "geometry": {
+    "rect": [
+     234,
+     164,
+     334,
+     224
+    ],
+    "size": [
+     100,
+     60
+    ]
+   },
+   "pen": {
+    "vt": 1,
+    "style": 6,
+    "width_x": 1,
+    "width_y": 1,
+    "color": "#000000"
+   },
+   "brush": {
+    "vt": 0,
+    "style": 0,
+    "color": "#FC7089",
+    "hatch": 0
+   },
+   "animations": 0,
+   "font": null,
+   "structure": {
+    "image": {
+     "mode": 2,
+     "format": "SVG",
+     "size": "320×240"
+    },
+    "note": "默认无填充"
+   },
+   "appearance": {},
+   "payload_module": "scripts/native/mcgs_templates_336.py#CONTROL_MODULES.0x5009",
+   "doc_ref": "05 §5.1 位图行；02 §1.10",
+   "evidence": {}
+  },
+  {
+   "key": "0x5004",
+   "kind": "0x5004",
+   "name": "矩形",
+   "sample_name": "控件0",
+   "window": "窗口0",
+   "window_index": 1,
+   "geometry": {
+    "rect": [
+     85,
+     33,
+     185,
+     93
+    ],
+    "size": [
+     100,
+     60
+    ]
+   },
+   "pen": {
+    "vt": 1,
+    "style": 6,
+    "width_x": 2,
+    "width_y": 2,
+    "color": "#000000"
+   },
+   "brush": {
+    "vt": 0,
+    "style": 0,
+    "color": "#FC7089",
+    "hatch": 0
+   },
+   "animations": 0,
+   "font": null,
+   "structure": {
+    "content": "空"
+   },
+   "appearance": {},
+   "payload_module": "scripts/native/mcgs_templates_336.py#CONTROL_MODULES.0x5004",
+   "doc_ref": "05 §5.1 矩形行；02 §1.6",
+   "evidence": {}
+  },
+  {
+   "key": "0x5005",
+   "kind": "0x5005",
+   "name": "圆角矩形",
+   "sample_name": "控件1",
+   "window": "窗口0",
+   "window_index": 2,
+   "geometry": {
+    "rect": [
+     234,
+     33,
+     334,
+     93
+    ],
+    "size": [
+     100,
+     60
+    ]
+   },
+   "pen": {
+    "vt": 1,
+    "style": 6,
+    "width_x": 2,
+    "width_y": 2,
+    "color": "#000000"
+   },
+   "brush": {
+    "vt": 0,
+    "style": 0,
+    "color": "#FC7089",
+    "hatch": 0
+   },
+   "animations": 0,
+   "font": null,
+   "structure": {
+    "content": "空",
+    "corner_radius": [
+     16,
+     16
+    ]
+   },
+   "appearance": {},
+   "payload_module": "scripts/native/mcgs_templates_336.py#CONTROL_MODULES.0x5005",
+   "doc_ref": "05 §5.1 圆角矩形行；02 §1.6",
+   "evidence": {}
+  },
+  {
+   "key": "0x5006",
+   "kind": "0x5006",
+   "name": "椭圆",
+   "sample_name": "控件2",
+   "window": "窗口0",
+   "window_index": 3,
+   "geometry": {
+    "rect": [
+     383,
+     33,
+     483,
+     93
+    ],
+    "size": [
+     100,
+     60
+    ]
+   },
+   "pen": {
+    "vt": 1,
+    "style": 6,
+    "width_x": 2,
+    "width_y": 2,
+    "color": "#000000"
+   },
+   "brush": {
+    "vt": 0,
+    "style": 0,
+    "color": "#FC7089",
+    "hatch": 0
+   },
+   "animations": 0,
+   "font": null,
+   "structure": {
+    "content": "空",
+    "note": "仅 kind 与矩形不同"
+   },
+   "appearance": {},
+   "payload_module": "scripts/native/mcgs_templates_336.py#CONTROL_MODULES.0x5006",
+   "doc_ref": "05 §5.1 椭圆行；02 §1.6",
+   "evidence": {}
+  },
+  {
+   "key": "0x5002",
+   "kind": "0x5002",
+   "name": "直线",
+   "sample_name": "控件3",
+   "window": "窗口0",
+   "window_index": 4,
+   "geometry": {
+    "rect": [
+     532,
+     58,
+     676,
+     58
+    ],
+    "size": [
+     144,
+     0
+    ]
+   },
+   "pen": {
+    "vt": 1,
+    "style": 6,
+    "width_x": 2,
+    "width_y": 1,
+    "color": "#000000"
+   },
+   "brush": {
+    "vt": 1,
+    "style": 0,
+    "color": "#C0C0C0",
+    "hatch": 0
+   },
+   "animations": 0,
+   "font": null,
+   "structure": {
+    "content": "空",
+    "note": "反向端点保留方向，不归一化（02 §1.1）；新建边线宽按横向=纵向=2（源工程实测 2/1）"
+   },
+   "appearance": {},
+   "payload_module": "scripts/native/mcgs_templates_336.py#CONTROL_MODULES.0x5002",
+   "doc_ref": "05 §5.1 直线行；02 §1.1（反向端点）",
+   "evidence": {}
+  },
+  {
+   "key": "0x5008",
+   "kind": "0x5008",
+   "name": "标签",
+   "sample_name": "控件4",
+   "window": "窗口0",
+   "window_index": 5,
+   "geometry": {
+    "rect": [
+     85,
+     161,
+     185,
+     221
+    ],
+    "size": [
+     100,
+     60
+    ]
+   },
+   "pen": {
+    "vt": 1,
+    "style": 6,
+    "width_x": 2,
+    "width_y": 2,
+    "color": "#000000"
+   },
+   "brush": {
+    "vt": 1,
+    "style": 0,
+    "color": "#FFFFFF",
+    "hatch": 0
+   },
+   "animations": 0,
+   "font": {
+    "lfHeight": -19,
+    "weight": 700,
+    "face": "宋体"
+   },
+   "structure": {},
+   "appearance": {
+    "label": {
+     "caption": "标签",
+     "colour": "#000000",
+     "style": 1,
+     "prefix": [
+      0,
+      1,
+      1,
+      1,
+      0,
+      4294967295,
+      0
+     ],
+     "suffix": [
+      0,
+      4294967295,
+      0,
+      0
+     ],
+     "font": [
+      {
+       "lfHeight": -19,
+       "weight": 700,
+       "face": "宋体"
+      }
+     ]
+    }
+   },
+   "payload_module": "scripts/native/mcgs_templates_336.py#CONTROL_MODULES.0x5008",
+   "doc_ref": "05 §5.1 标签行 / §5.2；02 §1.7、§1.10、附录 1",
+   "evidence": {}
+  },
+  {
+   "key": "0x5025",
+   "kind": "0x5025",
+   "name": "输入框",
+   "sample_name": "控件6",
+   "window": "窗口0",
+   "window_index": 6,
+   "geometry": {
+    "rect": [
+     383,
+     159,
+     483,
+     219
+    ],
+    "size": [
+     100,
+     60
+    ]
+   },
+   "pen": {
+    "vt": 1,
+    "style": 6,
+    "width_x": 1,
+    "width_y": 1,
+    "color": "#000000"
+   },
+   "brush": {
+    "vt": 1,
+    "style": 0,
+    "color": "#C0C0C0",
+    "hatch": 0
+   },
+   "animations": 0,
+   "font": {
+    "lfHeight": -19,
+    "weight": 700,
+    "face": "宋体"
+   },
+   "structure": {},
+   "appearance": {
+    "input": {
+     "props": [
+      0,
+      16777215,
+      2,
+      1,
+      1,
+      4294967295,
+      0
+     ],
+     "variable": "",
+     "font": [
+      {
+       "lfHeight": -19,
+       "weight": 700,
+       "face": "宋体"
+      }
+     ]
+    }
+   },
+   "payload_module": "scripts/native/mcgs_templates_336.py#CONTROL_MODULES.0x5025",
+   "doc_ref": "05 §5.1 输入框行 / §5.2；02 §3.3、附录 2",
+   "evidence": {}
+  },
+  {
+   "key": "0x5031",
+   "kind": "0x5031",
+   "name": "百分比填充",
+   "sample_name": "控件7",
+   "window": "窗口0",
+   "window_index": 7,
+   "geometry": {
+    "rect": [
+     555,
+     158,
+     655,
+     218
+    ],
+    "size": [
+     100,
+     60
+    ]
+   },
+   "pen": {
+    "vt": 1,
+    "style": 6,
+    "width_x": 1,
+    "width_y": 1,
+    "color": "#000000"
+   },
+   "brush": {
+    "vt": 1,
+    "style": 0,
+    "color": "#808080",
+    "hatch": 0
+   },
+   "animations": 0,
+   "font": null,
+   "structure": {},
+   "appearance": {
+    "percent": {
+     "fill": "#808080",
+     "bg": "#FFFFFF",
+     "border_type": 2,
+     "main_lines": 10,
+     "sub_lines": 5,
+     "main_len": 8,
+     "sub_len": 5
+    }
+   },
+   "payload_module": "scripts/native/mcgs_templates_336.py#CONTROL_MODULES.0x5031",
+   "doc_ref": "05 §5.1 百分比填充行 / §5.2；02 §3.7",
+   "evidence": {
+    "pattern_offset": 133,
+    "lines_offset": 158,
+    "percent_doc_offsets": {
+     "fill": "#808080",
+     "char_color": "#000000",
+     "bg": "#01FFFF",
+     "border_type": 513,
+     "hide_fill": 0,
+     "main_lines": 2560,
+     "sub_lines": 1280,
+     "main_len": 2048,
+     "sub_len": 1280,
+     "label_pos": 0
+    }
+   }
+  },
+  {
+   "key": "0x5027",
+   "kind": "0x5027",
+   "name": "标准按钮",
+   "sample_name": "控件8",
+   "window": "窗口0",
+   "window_index": 8,
+   "geometry": {
+    "rect": [
+     85,
+     267,
+     185,
+     327
+    ],
+    "size": [
+     100,
+     60
+    ]
+   },
+   "pen": {
+    "vt": 1,
+    "style": 6,
+    "width_x": 1,
+    "width_y": 1,
+    "color": "#60EE1C"
+   },
+   "brush": {
+    "vt": 1,
+    "style": 0,
+    "color": "#E0EA1C",
+    "hatch": 0
+   },
+   "animations": 0,
+   "font": {
+    "lfHeight": -19,
+    "weight": 700,
+    "face": "宋体"
+   },
+   "structure": {},
+   "appearance": {
+    "button": {
+     "words": [
+      1,
+      1895136,
+      1896032,
+      0,
+      0,
+      0,
+      1895136,
+      1896032,
+      0,
+      0,
+      0,
+      0,
+      1,
+      1,
+      0,
+      0,
+      1,
+      0
+     ],
+     "alignment": [
+      1,
+      1
+     ],
+     "caption_up": "抬起",
+     "caption_down": "按下",
+     "same_attr": 0,
+     "align_words": [
+      1,
+      1,
+      0,
+      0
+     ],
+     "inner_pic_mode": 2,
+     "outer_pic_mode": 2,
+     "inner_pic_len": 1081,
+     "outer_pic_len": 16,
+     "caption_words": [
+      10000,
+      0
+     ],
+     "font": [
+      {
+       "lfHeight": -19,
+       "weight": 700,
+       "face": "宋体"
+      }
+     ],
+     "font_meta": [
+      {
+       "lfHeight": -19,
+       "weight": 700,
+       "face": "宋体"
+      }
+     ],
+     "action_texts": [],
+     "states": {
+      "up": {
+       "text": "抬起",
+       "text_color": "#000000",
+       "fill_color": null,
+       "border_color": null,
+       "fill_color_raw": "#E0EA1C",
+       "border_color_raw": "#60EE1C",
+       "fill_switch": 0,
+       "border_switch": 0,
+       "align_h": 1,
+       "align_v": 1,
+       "image_on": true,
+       "image_mode": 2,
+       "image_bytes": 1081
+      },
+      "down": {
+       "text": "按下",
+       "text_color": "#000000",
+       "fill_color": null,
+       "border_color": null,
+       "fill_color_raw": "#E0EA1C",
+       "border_color_raw": "#60EE1C",
+       "fill_switch": 0,
+       "border_switch": 0,
+       "align_h": 1,
+       "align_v": 1,
+       "image_on": true,
+       "image_mode": 2,
+       "image_bytes": 16
+      },
+      "same_attr": 0,
+      "same_image": false
+     },
+     "prefix_tail_flag": 4
+    }
+   },
+   "payload_module": "scripts/native/mcgs_templates_336.py#CONTROL_MODULES.0x5027",
+   "doc_ref": "05 §5.1 标准按钮行 / §5.2；02 §3.4、附录 3",
+   "evidence": {}
+  },
+  {
+   "key": "0x5028",
+   "kind": "0x5028",
+   "name": "动画按钮",
+   "sample_name": "控件9",
+   "window": "窗口0",
+   "window_index": 9,
+   "geometry": {
+    "rect": [
+     234,
+     268,
+     334,
+     328
+    ],
+    "size": [
+     100,
+     60
+    ]
+   },
+   "pen": {
+    "vt": 1,
+    "style": 6,
+    "width_x": 1,
+    "width_y": 1,
+    "color": "#000000"
+   },
+   "brush": {
+    "vt": 1,
+    "style": 0,
+    "color": "#C0C0C0",
+    "hatch": 0
+   },
+   "animations": 0,
+   "font": {
+    "lfHeight": -19,
+    "weight": 700,
+    "face": "宋体"
+   },
+   "structure": {},
+   "appearance": {
+    "multi": {
+     "states": 2,
+     "levels": [
+      0.0,
+      1.0
+     ],
+     "fills": [
+      [
+       "00000002",
+       "751685FC"
+      ],
+      [
+       "00000002",
+       "00F0F0F0"
+      ]
+     ],
+     "image_groups": [
+      1,
+      1
+     ],
+     "text_groups": [
+      1,
+      1
+     ],
+     "texts": [
+      {
+       "caption": "OFF",
+       "lfHeight": -19,
+       "weight": 700,
+       "face": "宋体"
+      },
+      {
+       "caption": "ON",
+       "lfHeight": -19,
+       "weight": 700,
+       "face": "宋体"
+      }
+     ],
+     "same_variable": false,
+     "display_mode": "value",
+     "display_bit": 0
+    }
+   },
+   "payload_module": "scripts/native/mcgs_templates_336.py#CONTROL_MODULES.0x5028",
+   "doc_ref": "05 §5.1 动画按钮行 / §5.2；02 §3.5、附录 4",
+   "evidence": {}
+  },
+  {
+   "key": "0x502a",
+   "kind": "0x502a",
+   "name": "动画显示",
+   "sample_name": "控件10",
+   "window": "窗口0",
+   "window_index": 10,
+   "geometry": {
+    "rect": [
+     403,
+     268,
+     463,
+     328
+    ],
+    "size": [
+     60,
+     60
+    ]
+   },
+   "pen": {
+    "vt": 1,
+    "style": 6,
+    "width_x": 1,
+    "width_y": 1,
+    "color": "#000000"
+   },
+   "brush": {
+    "vt": 1,
+    "style": 0,
+    "color": "#C0C0C0",
+    "hatch": 0
+   },
+   "animations": 0,
+   "font": {
+    "lfHeight": -19,
+    "weight": 700,
+    "face": "宋体"
+   },
+   "structure": {},
+   "appearance": {
+    "multi": {
+     "states": 2,
+     "levels": [
+      0.0,
+      1.0
+     ],
+     "fills": [
+      [
+       "00000002",
+       "751685FC"
+      ],
+      [
+       "00000002",
+       "751685FC"
+      ]
+     ],
+     "image_groups": [
+      1,
+      1
+     ],
+     "text_groups": [
+      1,
+      1
+     ],
+     "texts": [
+      {
+       "caption": "",
+       "lfHeight": -19,
+       "weight": 700,
+       "face": "宋体"
+      },
+      {
+       "caption": "",
+       "lfHeight": -19,
+       "weight": 700,
+       "face": "宋体"
+      }
+     ]
+    }
+   },
+   "payload_module": "scripts/native/mcgs_templates_336.py#CONTROL_MODULES.0x502a",
+   "doc_ref": "05 §5.1 动画显示行 / §5.2；02 §3.5、附录 4",
+   "evidence": {}
+  },
+  {
+   "key": "0x503c",
+   "kind": "0x503c",
+   "name": "组合框",
+   "sample_name": "组合框_0",
+   "window": "窗口0",
+   "window_index": 11,
+   "geometry": {
+    "rect": [
+     525,
+     276,
+     685,
+     433
+    ],
+    "size": [
+     160,
+     157
+    ]
+   },
+   "pen": {
+    "vt": 1,
+    "style": 6,
+    "width_x": 1,
+    "width_y": 1,
+    "color": "#000000"
+   },
+   "brush": {
+    "vt": 1,
+    "style": 0,
+    "color": "#C0C0C0",
+    "hatch": 0
+   },
+   "animations": 0,
+   "font": null,
+   "structure": {},
+   "appearance": {
+    "combo": {
+     "text": "#000000",
+     "odd_bg": "#FFFFFF",
+     "even_bg": "#FFFFFF",
+     "row_height": 30,
+     "show": 0,
+     "drop": 0,
+     "images": 0
+    }
+   },
+   "payload_module": "scripts/native/mcgs_templates_336.py#CONTROL_MODULES.0x503c",
+   "doc_ref": "05 §5.1 组合框行 / §5.2 / §5.4；02 §3.10",
+   "evidence": {}
+  },
+  {
+   "key": "0x502d",
+   "kind": "0x502d",
+   "name": "实时曲线",
+   "sample_name": "实时曲线_0",
+   "window": "窗口1",
+   "window_index": 0,
+   "geometry": {
+    "rect": [
+     9,
+     81,
+     352,
+     330
+    ],
+    "size": [
+     343,
+     249
+    ]
+   },
+   "pen": {
+    "vt": 1,
+    "style": 6,
+    "width_x": 1,
+    "width_y": 1,
+    "color": "#808080"
+   },
+   "brush": {
+    "vt": 1,
+    "style": 0,
+    "color": "#EAEAEE",
+    "hatch": 0
+   },
+   "animations": 0,
+   "font": null,
+   "structure": {},
+   "appearance": {
+    "curve_rt": {
+     "grid_flag_offset": null,
+     "flags": null
+    }
+   },
+   "payload_module": "scripts/native/mcgs_templates_336.py#CONTROL_MODULES.0x502d",
+   "doc_ref": "05 §5.1 实时曲线行 / §5.2；02 §3.6",
+   "evidence": {
+    "rt_grid_flag": "未定位（默认曲线无曲线描述符可推算）"
+   }
+  },
+  {
+   "key": "0x502e",
+   "kind": "0x502e",
+   "name": "历史曲线",
+   "sample_name": "历史曲线_0",
+   "window": "窗口1",
+   "window_index": 1,
+   "geometry": {
+    "rect": [
+     421,
+     81,
+     764,
+     330
+    ],
+    "size": [
+     343,
+     249
+    ]
+   },
+   "pen": {
+    "vt": 1,
+    "style": 6,
+    "width_x": 1,
+    "width_y": 1,
+    "color": "#808080"
+   },
+   "brush": {
+    "vt": 1,
+    "style": 0,
+    "color": "#EAEAEE",
+    "hatch": 0
+   },
+   "animations": 0,
+   "font": null,
+   "structure": {},
+   "appearance": {
+    "curve_hist": {
+     "flags3_offset": 98,
+     "flags3": [
+      0,
+      0,
+      0
+     ]
+    }
+   },
+   "payload_module": "scripts/native/mcgs_templates_336.py#CONTROL_MODULES.0x502e",
+   "doc_ref": "05 §5.1 历史曲线行 / §5.2；02 §3.6",
+   "evidence": {}
+  },
+  {
+   "key": "0x503d:AlarmTableView",
+   "kind": "0x503d",
+   "name": "报警浏览",
+   "sample_name": "报警浏览_0",
+   "window": "窗口2",
+   "window_index": 0,
+   "geometry": {
+    "rect": [
+     398,
+     8,
+     795,
+     225
+    ],
+    "size": [
+     397,
+     217
+    ]
+   },
+   "pen": {
+    "vt": 1,
+    "style": 6,
+    "width_x": 1,
+    "width_y": 1,
+    "color": "#000000"
+   },
+   "brush": {
+    "vt": 1,
+    "style": 0,
+    "color": "#C0C0C0",
+    "hatch": 0
+   },
+   "animations": 0,
+   "font": null,
+   "structure": {},
+   "appearance": {
+    "plugin": {
+     "odd": "#FFFFFF",
+     "odd_switch": 1,
+     "title_bg": "#E0E0E0",
+     "title_bg_switch": 1,
+     "even": "#FFFFFF",
+     "even_switch": 1,
+     "grid": "#C0C0C0",
+     "grid_switch": 1
+    }
+   },
+   "payload_module": "scripts/native/mcgs_templates_336.py#CONTROL_MODULES.0x503d:AlarmTableView",
+   "doc_ref": "05 §5.1 报警浏览行 / §5.3 方案一；02 §3.9",
+   "evidence": {
+    "plugin_class": "@\\ActiveX\\外挂版本构件\\报警浏览动画构件\\AlarmTableView.ui#报警浏览[3.32]"
+   }
+  },
+  {
+   "key": "0x5033",
+   "kind": "0x5033",
+   "name": "存盘浏览",
+   "sample_name": "存盘浏览_0",
+   "window": "窗口2",
+   "window_index": 1,
+   "geometry": {
+    "rect": [
+     0,
+     260,
+     397,
+     478
+    ],
+    "size": [
+     397,
+     218
+    ]
+   },
+   "pen": {
+    "vt": 1,
+    "style": 6,
+    "width_x": 1,
+    "width_y": 1,
+    "color": "#000000"
+   },
+   "brush": {
+    "vt": 1,
+    "style": 0,
+    "color": "#C0C0C0",
+    "hatch": 0
+   },
+   "animations": 0,
+   "font": null,
+   "structure": {},
+   "appearance": {
+    "save_browse": {
+     "fields": {
+      "title_bg": "#E0E0E0",
+      "title_bg_switch": 1,
+      "title_fg": "#000000",
+      "odd": "#FFFFFF",
+      "odd_switch": 1,
+      "data_fg": "#000000",
+      "grid": "#C0C0C0",
+      "grid_switch": 1,
+      "even": "#FFFFFF",
+      "even_switch": 1
+     }
+    }
+   },
+   "payload_module": "scripts/native/mcgs_templates_336.py#CONTROL_MODULES.0x5033",
+   "doc_ref": "05 §5.1 存盘浏览行 / §5.3 方案一；02 §3.11",
+   "evidence": {}
+  },
+  {
+   "key": "0x503d:DrawRecipe",
+   "kind": "0x503d",
+   "name": "配方",
+   "sample_name": "配方_0",
+   "window": "窗口2",
+   "window_index": 2,
+   "geometry": {
+    "rect": [
+     401,
+     261,
+     798,
+     479
+    ],
+    "size": [
+     397,
+     218
+    ]
+   },
+   "pen": {
+    "vt": 1,
+    "style": 6,
+    "width_x": 1,
+    "width_y": 1,
+    "color": "#000000"
+   },
+   "brush": {
+    "vt": 1,
+    "style": 0,
+    "color": "#C0C0C0",
+    "hatch": 0
+   },
+   "animations": 0,
+   "font": null,
+   "structure": {},
+   "appearance": {
+    "recipe": {
+     "title_bg": "#E0E0E0",
+     "title_bg_switch": 1,
+     "title_fg": "#000000",
+     "data_fg": "#000000",
+     "odd": "#FFFFFF",
+     "odd_switch": 1,
+     "even": "#FFFFFF",
+     "even_switch": 1,
+     "grid": "#C0C0C0",
+     "grid_switch": 1,
+     "row_height": "#00001B"
+    }
+   },
+   "payload_module": "scripts/native/mcgs_templates_336.py#CONTROL_MODULES.0x503d:DrawRecipe",
+   "doc_ref": "05 §5.1 配方向 / §5.3 方案一；02 §3.9",
+   "evidence": {
+    "plugin_class": "@\\ActiveX\\外挂版本构件\\配方构件\\DrawRecipe.ui#配方[3.32]"
+   }
+  },
+  {
+   "key": "0x503d:AlarmScrollBar",
+   "kind": "0x503d",
+   "name": "报警条",
+   "sample_name": "报警条_0",
+   "window": "窗口2",
+   "window_index": 3,
+   "geometry": {
+    "rect": [
+     58,
+     22,
+     310,
+     82
+    ],
+    "size": [
+     252,
+     60
+    ]
+   },
+   "pen": {
+    "vt": 1,
+    "style": 6,
+    "width_x": 1,
+    "width_y": 1,
+    "color": "#000000"
+   },
+   "brush": {
+    "vt": 1,
+    "style": 0,
+    "color": "#C0C0C0",
+    "hatch": 0
+   },
+   "animations": 0,
+   "font": null,
+   "structure": {},
+   "appearance": {
+    "plugin": {
+     "fill": null,
+     "fill_switch": 0,
+     "text": "#FF0000",
+     "border": null,
+     "border_switch": 0
+    }
+   },
+   "payload_module": "scripts/native/mcgs_templates_336.py#CONTROL_MODULES.0x503d:AlarmScrollBar",
+   "doc_ref": "05 §5.1 报警条行 / §5.3 方案一；02 §3.9",
+   "evidence": {
+    "plugin_class": "@\\ActiveX\\外挂版本构件\\报警条动画构件\\AlarmScrollBar.ui#报警条[3.31]"
+   }
+  }
+ ]
+}

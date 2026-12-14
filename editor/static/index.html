@@ -1,0 +1,678 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mcgs Studio</title>
+<link rel="stylesheet" href="/static/style.css?v=20261204-layout6">
+</head>
+<body class="no-project">
+<svg class="tool-symbols" aria-hidden="true" width="0" height="0">
+  <symbol id="icon-undo" viewBox="0 0 24 24">
+    <g transform="translate(12 12) scale(1.17) translate(-11.5 -12.5)">
+      <path d="m9 5-5 5 5 5M4 10h10a5 5 0 0 1 0 10" vector-effect="non-scaling-stroke"/>
+    </g>
+  </symbol>
+  <symbol id="icon-redo" viewBox="0 0 24 24">
+    <g transform="translate(12 12) scale(1.17) translate(-12.5 -12.5)">
+      <path d="m15 5 5 5-5 5m5-5H10a5 5 0 0 0 0 10" vector-effect="non-scaling-stroke"/>
+    </g>
+  </symbol>
+  <symbol id="icon-copy" viewBox="0 0 24 24">
+    <g transform="translate(12 12) scale(1.17) translate(-12 -12)">
+      <path d="M9 9h11v11H9zM15 9V4H4v11h5" vector-effect="non-scaling-stroke"/>
+    </g>
+  </symbol>
+  <symbol id="icon-group" viewBox="0 0 24 24">
+    <g transform="translate(12 12) scale(0.95) translate(-12.5 -12.5)">
+      <path class="icon-fill" d="M6 6h9v9H6zm5 5h9v9h-9z" vector-effect="non-scaling-stroke"/>
+      <path d="M4 9V4h5m6 0h6v5m0 6v6h-6m-6 0H4v-6" vector-effect="non-scaling-stroke"/>
+      <path class="icon-solid" d="M2.5 2.5h3v3h-3zm17 0h3v3h-3zm0 17h3v3h-3zm-17 0h3v3h-3z" vector-effect="non-scaling-stroke"/>
+    </g>
+  </symbol>
+  <symbol id="icon-ungroup" viewBox="0 0 24 24">
+    <g transform="translate(12 12) scale(0.95) translate(-12 -12)">
+      <path class="icon-fill" d="M3 3h8v8H3zm10 10h8v8h-8z" vector-effect="non-scaling-stroke"/>
+      <path class="icon-solid" d="M2 2h2v2H2zm8 8h2v2h-2zm2 2h2v2h-2zm8 8h2v2h-2z" vector-effect="non-scaling-stroke"/>
+      <path d="M15 6h5m-2-2 2 2-2 2M9 18H4m2-2-2 2 2 2" vector-effect="non-scaling-stroke"/>
+    </g>
+  </symbol>
+  <symbol id="icon-cut" viewBox="0 0 24 24">
+    <g transform="translate(12 12) scale(1.121) translate(-11.525 -12.000)">
+      <path d="M8 17 20 5M8 7l12 12M8 17a2.5 2.5 0 1 0 0 1m0-11a2.5 2.5 0 1 1 0-1" vector-effect="non-scaling-stroke"/>
+    </g>
+  </symbol>
+  <symbol id="icon-paste" viewBox="0 0 24 24">
+    <g transform="translate(12 12) scale(1.056) translate(-12 -12)">
+      <path d="M8 6H4v15h16V6h-4M8 3h8v6H8z" vector-effect="non-scaling-stroke"/>
+    </g>
+  </symbol>
+  <symbol id="icon-check" viewBox="0 0 24 24">
+    <g transform="translate(12 12) scale(1.17) translate(-12.000 -11.928)">
+      <path d="M20 12a8 8 0 1 1-4-7M8 11l4 4 8-10" vector-effect="non-scaling-stroke"/>
+    </g>
+  </symbol>
+  <symbol id="icon-plus" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></symbol>
+  <symbol id="icon-folder" viewBox="0 0 24 24">
+    <g transform="translate(12 12) scale(1.056) translate(-12 -12.5)">
+      <path class="icon-fill" d="M3 6h7l2 3h9v10H3z" vector-effect="non-scaling-stroke"/>
+    </g>
+  </symbol>
+  <symbol id="icon-search" viewBox="0 0 24 24"><path d="M15 15l5 5M17 10a7 7 0 1 1-14 0 7 7 0 0 1 14 0Z"/></symbol>
+  <symbol id="icon-trash" viewBox="0 0 24 24">
+    <g transform="translate(12 12) scale(1.118) translate(-12 -11.5)">
+      <path d="M4 6h16M6 6l1 14h10l1-14M9 6V3h6v3M10 10v6m4-6v6" vector-effect="non-scaling-stroke"/>
+    </g>
+  </symbol>
+  <symbol id="icon-panels" viewBox="0 0 24 24"><path d="M3 5h18v14H3zM9 5v14"/></symbol>
+  <symbol id="icon-properties" viewBox="0 0 24 24"><path d="M3 5h18v14H3zM15 5v14"/></symbol>
+  <symbol id="icon-window" viewBox="0 0 24 24"><path d="M4 5h16v14H4zM4 9h16"/></symbol>
+  <symbol id="icon-database" viewBox="0 0 24 24"><path d="M4 6c0-2 16-2 16 0v12c0 2-16 2-16 0zM4 6c0 2 16 2 16 0M4 12c0 2 16 2 16 0"/></symbol>
+  <symbol id="icon-layout-left" viewBox="0 0 24 24">
+    <g transform="translate(12 12) scale(1.056) translate(-12 -12)">
+      <path d="M7 6h13v4H7zm0 8h8v4H7z" vector-effect="non-scaling-stroke"/>
+      <path class="layout-guide" d="M4 3v18" vector-effect="non-scaling-stroke"/>
+    </g>
+  </symbol>
+  <symbol id="icon-layout-right" viewBox="0 0 24 24">
+    <g transform="translate(12 12) scale(1.056) translate(-12 -12)">
+      <path d="M4 6h13v4H4zm5 8h8v4H9z" vector-effect="non-scaling-stroke"/>
+      <path class="layout-guide" d="M20 3v18" vector-effect="non-scaling-stroke"/>
+    </g>
+  </symbol>
+  <symbol id="icon-layout-top" viewBox="0 0 24 24">
+    <g transform="translate(12 12) scale(1.056) translate(-12 -12)">
+      <path d="M6 7h4v13H6zm8 0h4v8h-4z" vector-effect="non-scaling-stroke"/>
+      <path class="layout-guide" d="M3 4h18" vector-effect="non-scaling-stroke"/>
+    </g>
+  </symbol>
+  <symbol id="icon-layout-bottom" viewBox="0 0 24 24">
+    <g transform="translate(12 12) scale(1.056) translate(-12 -12)">
+      <path d="M6 4h4v13H6zm8 5h4v8h-4z" vector-effect="non-scaling-stroke"/>
+      <path class="layout-guide" d="M3 20h18" vector-effect="non-scaling-stroke"/>
+    </g>
+  </symbol>
+  <symbol id="icon-layout-center-y" viewBox="0 0 24 24">
+    <g transform="translate(12 12) scale(0.95) translate(-12 -12)">
+      <path d="M5 5h5v14H5zm9 3h5v8h-5z" vector-effect="non-scaling-stroke"/>
+      <path class="layout-guide" d="M2 12h3m5 0h4m5 0h3" vector-effect="non-scaling-stroke"/>
+    </g>
+  </symbol>
+  <symbol id="icon-layout-center-x" viewBox="0 0 24 24">
+    <g transform="translate(12 12) scale(0.95) translate(-12 -12)">
+      <path d="M5 5h14v5H5zm3 9h8v5H8z" vector-effect="non-scaling-stroke"/>
+      <path class="layout-guide" d="M12 2v3m0 5v4m0 5v3" vector-effect="non-scaling-stroke"/>
+    </g>
+  </symbol>
+  <symbol id="icon-layout-center-both" viewBox="0 0 24 24">
+    <g transform="translate(12 12) scale(1.056) translate(-12 -12)">
+      <path d="M8 8h8v8H8z" vector-effect="non-scaling-stroke"/>
+      <path class="layout-guide" d="M12 3v5m0 8v5M3 12h5m8 0h5" vector-effect="non-scaling-stroke"/>
+    </g>
+  </symbol>
+  <symbol id="icon-layout-spread-y" viewBox="0 0 24 24">
+    <g transform="translate(12 12) scale(1.025) translate(-12 -12)">
+      <path d="M3 2v4h18V2M3 22v-4h18v4" vector-effect="non-scaling-stroke"/>
+      <path class="layout-guide" d="M12 9v6" vector-effect="non-scaling-stroke"/>
+      <path class="icon-solid" d="m12 7-3.5 4h7zm0 10-3.5-4h7z" vector-effect="non-scaling-stroke"/>
+    </g>
+  </symbol>
+  <symbol id="icon-layout-spread-x" viewBox="0 0 24 24">
+    <g transform="translate(12 12) scale(1.025) translate(-12 -12)">
+      <path d="M2 3h4v18H2M22 3h-4v18h4" vector-effect="non-scaling-stroke"/>
+      <path class="layout-guide" d="M9 12h6" vector-effect="non-scaling-stroke"/>
+      <path class="icon-solid" d="m7 12 4-3.5v7zm10 0-4-3.5v7z" vector-effect="non-scaling-stroke"/>
+    </g>
+  </symbol>
+  <symbol id="icon-layout-size-height" viewBox="0 0 24 24">
+    <g transform="translate(12 12) scale(0.95) translate(-12 -12)">
+      <path d="M6 2h12v20H6z" vector-effect="non-scaling-stroke"/>
+      <path class="layout-guide" d="M12 6v12" vector-effect="non-scaling-stroke"/>
+      <path class="icon-solid" d="m12 4-3.5 5h7zm0 16-3.5-5h7z" vector-effect="non-scaling-stroke"/>
+    </g>
+  </symbol>
+  <symbol id="icon-layout-size-width" viewBox="0 0 24 24">
+    <g transform="translate(12 12) scale(0.95) translate(-12 -12)">
+      <path d="M2 6h20v12H2z" vector-effect="non-scaling-stroke"/>
+      <path class="layout-guide" d="M6 12h12" vector-effect="non-scaling-stroke"/>
+      <path class="icon-solid" d="m4 12 5-3.5v7zm16 0-5-3.5v7z" vector-effect="non-scaling-stroke"/>
+    </g>
+  </symbol>
+  <symbol id="icon-layout-size-both" viewBox="0 0 24 24">
+    <g transform="translate(12 12) scale(0.95) translate(-12 -12)">
+      <path d="M2 2h20v20H2z" vector-effect="non-scaling-stroke"/>
+      <path class="layout-guide" d="M5 12h14M12 5v14" vector-effect="non-scaling-stroke"/>
+      <path class="icon-solid" d="m12 4-2.7 3.6h5.4zm0 16-2.7-3.6h5.4zM4 12l3.6-2.7v5.4zm16 0-3.6-2.7v5.4z" vector-effect="non-scaling-stroke"/>
+    </g>
+  </symbol>
+  <symbol id="icon-layout-front" viewBox="0 0 24 24">
+    <g transform="translate(12 12) scale(0.944) translate(-12 -12)">
+      <path class="layer-peer" d="M9 9h12v12H9z" vector-effect="non-scaling-stroke"/>
+      <path class="layer-focus" d="M3 3h13v13H3z" vector-effect="non-scaling-stroke"/>
+    </g>
+  </symbol>
+  <symbol id="icon-layout-raise" viewBox="0 0 24 24">
+    <g transform="translate(12 12) scale(0.95) translate(-12 -12)">
+      <path class="layer-peer" d="M2 2h10v10H2zm10 10h10v10H12z" vector-effect="non-scaling-stroke"/>
+      <path class="layer-focus" d="M6 6h12v12H6z" vector-effect="non-scaling-stroke"/>
+      <path d="m9 12 3-3 3 3m-3-3v6" vector-effect="non-scaling-stroke"/>
+    </g>
+  </symbol>
+  <symbol id="icon-layout-lower" viewBox="0 0 24 24">
+    <g transform="translate(12 12) scale(0.95) translate(-12 -12)">
+      <path class="layer-peer" d="M2 2h10v10H2z" vector-effect="non-scaling-stroke"/>
+      <path class="layer-focus" d="M6 6h12v12H6z" vector-effect="non-scaling-stroke"/>
+      <path class="layer-peer" d="M12 12h10v10H12z" vector-effect="non-scaling-stroke"/>
+      <path d="m7 10 2 3 2-3M9 8v5" vector-effect="non-scaling-stroke"/>
+    </g>
+  </symbol>
+  <symbol id="icon-layout-back" viewBox="0 0 24 24">
+    <g transform="translate(12 12) scale(0.944) translate(-12 -12)">
+      <path class="layer-focus" d="M3 3h13v13H3z" vector-effect="non-scaling-stroke"/>
+      <path class="layer-peer" d="M9 9h12v12H9z" vector-effect="non-scaling-stroke"/>
+    </g>
+  </symbol>
+  <symbol id="icon-file" viewBox="0 0 24 24">
+    <g transform="translate(12 12) scale(1.056) translate(-12 -12)">
+      <path class="icon-fill" d="M6 3h8l4 4v14H6z" vector-effect="non-scaling-stroke"/>
+      <path d="M14 3v5h4" vector-effect="non-scaling-stroke"/>
+    </g>
+  </symbol>
+  <symbol id="icon-export" viewBox="0 0 24 24">
+    <g transform="translate(12 12) scale(1.118) translate(-12 -11.5)">
+      <path d="M12 15V3m-4 4 4-4 4 4M5 14v6h14v-6" vector-effect="non-scaling-stroke"/>
+    </g>
+  </symbol>
+  <symbol id="icon-arrow" viewBox="0 0 24 24">
+    <g transform="translate(12 12) scale(1) translate(-12 -11.5)">
+      <path class="icon-fill" d="M5 3l14 9-7 1-2 7z" vector-effect="non-scaling-stroke"/>
+    </g>
+  </symbol>
+  <symbol id="icon-control-line" viewBox="0 0 24 24">
+    <g transform="translate(12 12) scale(1.17) translate(-12 -12)">
+      <path d="m4 19 16-14" vector-effect="non-scaling-stroke"/>
+    </g>
+  </symbol>
+  <symbol id="icon-control-triangle" viewBox="0 0 24 24">
+    <g transform="translate(12 12) scale(0.944) translate(-12 -12)">
+      <path class="icon-fill" d="M12 4 3 20h18Z" vector-effect="non-scaling-stroke"/>
+    </g>
+  </symbol>
+  <symbol id="icon-control-arrow" viewBox="0 0 24 24">
+    <g transform="translate(12 12) scale(0.944) translate(-12 -12)">
+      <path class="icon-fill" d="M3 5l18 7-18 7 5-7Z" vector-effect="non-scaling-stroke"/>
+    </g>
+  </symbol>
+  <symbol id="icon-control-rectangle" viewBox="0 0 24 24">
+    <g transform="translate(12 12) scale(1.062) translate(-12 -12)">
+      <path class="icon-fill" d="M4 5h16v14H4z" vector-effect="non-scaling-stroke"/>
+    </g>
+  </symbol>
+  <symbol id="icon-control-rounded-rectangle" viewBox="0 0 24 24">
+    <g transform="translate(12 12) scale(1.062) translate(-12 -12)">
+      <path class="icon-fill" d="M7 5h10a3 3 0 0 1 3 3v8a3 3 0 0 1-3 3H7a3 3 0 0 1-3-3V8a3 3 0 0 1 3-3Z" vector-effect="non-scaling-stroke"/>
+    </g>
+  </symbol>
+  <symbol id="icon-control-ellipse" viewBox="0 0 24 24">
+    <g transform="translate(12 12) scale(0.944) translate(-12.000 -12.002)">
+      <path class="icon-fill" d="M21 12a9 6 0 1 1-18 0 9 6 0 0 1 18 0Z" vector-effect="non-scaling-stroke"/>
+    </g>
+  </symbol>
+  <symbol id="icon-control-bitmap" viewBox="0 0 24 24">
+    <g transform="translate(12 12) scale(1.17) translate(-12 -12)">
+      <path class="icon-fill" d="M4 5h16v14H4z" vector-effect="non-scaling-stroke"/>
+      <path d="m4 16 5-5 4 3 3-3 4 5m-5-8h1" vector-effect="non-scaling-stroke"/>
+    </g>
+  </symbol>
+  <symbol id="icon-control-gif" viewBox="0 0 24 24">
+    <g transform="translate(12 12) scale(0.95) translate(-12 -12)">
+      <rect class="icon-fill" x="2" y="5.5" width="20" height="13" rx="1.7" vector-effect="non-scaling-stroke"/>
+      <path d="M9 9H6l-1 1v4l1 1h3v-3H7m4-3h3m-1.5 0v6m-1.5 0h3m2-6h3m-3 0v6m0-3h2.5" vector-effect="non-scaling-stroke"/>
+    </g>
+  </symbol>
+  <symbol id="icon-control-label" viewBox="0 0 24 24">
+    <g transform="translate(12 12) scale(1.17) translate(-12 -12)">
+      <path d="M5 7V5h14v2M12 5v14M9 19h6" vector-effect="non-scaling-stroke"/>
+    </g>
+  </symbol>
+  <symbol id="icon-control-input" viewBox="0 0 24 24">
+    <g transform="translate(12 12) scale(1.139) translate(-12 -12)">
+      <path class="icon-fill" d="M3 6h18v12H3z" vector-effect="non-scaling-stroke"/>
+      <path d="M6 10l2-1v6m-2 0h4m3-6h4v3h-4v3h4" vector-effect="non-scaling-stroke"/>
+    </g>
+  </symbol>
+  <symbol id="icon-control-button" viewBox="0 0 24 24">
+    <g transform="translate(12 12) scale(1.056) translate(-12 -13)">
+      <path class="icon-fill" d="M3 6h17v9H3z" vector-effect="non-scaling-stroke"/>
+      <path d="m14 12 2 8 2-3 3-1-7-4Z" vector-effect="non-scaling-stroke"/>
+    </g>
+  </symbol>
+  <symbol id="icon-control-animated-display" viewBox="0 0 24 24">
+    <g transform="translate(12 12) scale(0.95) translate(-12 -11)">
+      <circle class="icon-fill" cx="12" cy="13" r="6.5" vector-effect="non-scaling-stroke"/>
+      <circle class="icon-solid" cx="12" cy="13" r="3.3" vector-effect="non-scaling-stroke"/>
+      <path d="M12 2.5v2m-6.7.7 1.4 1.4m12-1.4-1.4 1.4M2 13h1.5m17 0H22" vector-effect="non-scaling-stroke"/>
+    </g>
+  </symbol>
+  <symbol id="icon-control-animated-button" viewBox="0 0 24 24">
+    <g transform="translate(12 12) scale(0.95) translate(-12 -12.000)">
+      <rect x="2" y="6" width="20" height="12" rx="3" vector-effect="non-scaling-stroke"/>
+      <rect class="icon-fill" x="11" y="8" width="9" height="8" rx="1.7" vector-effect="non-scaling-stroke"/>
+      <circle cx="6.5" cy="12" r="1.5" vector-effect="non-scaling-stroke"/>
+      <path d="M15.5 10v4" vector-effect="non-scaling-stroke"/>
+    </g>
+  </symbol>
+  <symbol id="icon-control-combo" viewBox="0 0 24 24">
+    <g transform="translate(12 12) scale(1.17) translate(-12 -12)">
+      <path class="icon-fill" d="M4 6h16v12H4z" vector-effect="non-scaling-stroke"/>
+      <path d="M13 6v12m2-8 2 2 2-2" vector-effect="non-scaling-stroke"/>
+    </g>
+  </symbol>
+  <symbol id="icon-control-percent" viewBox="0 0 24 24">
+    <g transform="translate(12 12) scale(1.17) translate(-12 -12)">
+      <path d="m5 19 14-14M8 5a2 2 0 1 1 0 4 2 2 0 0 1 0-4m8 10a2 2 0 1 1 0 4 2 2 0 0 1 0-4" vector-effect="non-scaling-stroke"/>
+    </g>
+  </symbol>
+  <symbol id="icon-control-real-trend" viewBox="0 0 24 24">
+    <g transform="translate(12 12) scale(1.056) translate(-12 -12)">
+      <path class="icon-fill" d="M3 5h18v14H3z" vector-effect="non-scaling-stroke"/>
+      <path d="M5 15h3l3-7 3 5 4-5" vector-effect="non-scaling-stroke"/>
+    </g>
+  </symbol>
+  <symbol id="icon-control-history-trend" viewBox="0 0 24 24">
+    <g transform="translate(12 12) scale(1) translate(-12.5 -13.5)">
+      <path class="icon-fill" d="M3 5h18v13H3zM22 17a5 5 0 1 1-10 0 5 5 0 0 1 10 0Z" vector-effect="non-scaling-stroke"/>
+      <path d="M5 13l3-4 3 2 5-4m1 9v2h2" vector-effect="non-scaling-stroke"/>
+    </g>
+  </symbol>
+  <symbol id="icon-control-alarm-bar" viewBox="0 0 24 24">
+    <g transform="translate(12 12) scale(0.95) translate(-12 -12.5)">
+      <path class="alarm-dome" d="M5 17v-6a7 7 0 0 1 14 0v6z" vector-effect="non-scaling-stroke"/>
+      <path d="M8 11a4 4 0 0 1 4-4m-4 6v1.5" vector-effect="non-scaling-stroke"/>
+      <path class="alarm-base" d="M4 17h16v2h2v2H2v-2h2z" vector-effect="non-scaling-stroke"/>
+    </g>
+  </symbol>
+  <symbol id="icon-control-alarm-browser" viewBox="0 0 24 24">
+    <g transform="translate(12 12) scale(1.056) translate(-12.000 -12.25)">
+      <rect class="alarm-list" x="3" y="3.5" width="18" height="13" rx="1.2" vector-effect="non-scaling-stroke"/>
+      <path d="M7 7h10M11 10h6m-4 3h4" vector-effect="non-scaling-stroke"/>
+      <path class="alarm-dome" d="M5.5 19v-4a4 4 0 0 1 8 0v4z" vector-effect="non-scaling-stroke"/>
+      <path d="M7.5 15a2 2 0 0 1 2-2" vector-effect="non-scaling-stroke"/>
+      <path class="alarm-base" d="M4.5 19h10v2h-10z" vector-effect="non-scaling-stroke"/>
+    </g>
+  </symbol>
+  <symbol id="icon-control-data-browser" viewBox="0 0 24 24">
+    <g transform="translate(12 12) scale(1.17) translate(-12 -12)">
+      <path d="M4 6c0-2 16-2 16 0v12c0 2-16 2-16 0zM4 6c0 2 16 2 16 0M4 12c0 2 16 2 16 0" vector-effect="non-scaling-stroke"/>
+    </g>
+  </symbol>
+  <symbol id="icon-control-recipe" viewBox="0 0 24 24">
+    <g transform="translate(12 12) scale(1.17) translate(-12 -12)">
+      <path d="M4 4h6v6H4zm10 0h6v6h-6zM4 14h6v6H4zm10 3h6m-3-3v6" vector-effect="non-scaling-stroke"/>
+    </g>
+  </symbol>
+</svg>
+<header id="topbar">
+  <div class="brand-wrap">
+    <span class="brand-mark">RC</span>
+    <span class="brand">Mcgs Studio</span><span id="editor-version"></span>
+  </div>
+  <div class="project-heading">
+    <svg class="tool-icon" aria-hidden="true"><use href="#icon-folder"></use></svg>
+    <span class="project-file"><span id="proj-name"></span><span id="proj-extension"></span></span>
+  </div>
+  <span id="ai-busy" class="ai-busy" hidden><span class="ai-dot"></span><span id="ai-busy-text">AI 正在生成…</span></span>
+  <span class="spacer"></span>
+  <button type="button" id="btn-export-mcp" class="primary" title="检查工程 JSON 与 MCP 后导出">导出 MCP</button>
+</header>
+<nav id="desktop-menu" aria-label="主菜单">
+    <details class="workspace-menu project-menu" id="project-menu">
+      <summary>工程</summary>
+      <div>
+        <button type="button" id="btn-new-project">新建项目</button>
+        <button type="button" id="btn-project">打开已有项目</button>
+        <button type="button" id="btn-check-mcp">核对 MCP</button>
+        <div class="view-rule"></div>
+        <button type="button" data-trigger="btn-export-mcp">导出 MCP</button>
+        <div class="view-rule"></div>
+        <button type="button" id="btn-close-project">关闭项目</button>
+      </div>
+    </details>
+  <details class="workspace-menu"><summary>编辑</summary><div><button type="button" data-trigger="btn-undo">撤销</button><button type="button" data-trigger="btn-redo">重做</button><button type="button" data-trigger="btn-cut">剪切</button><button type="button" data-trigger="btn-copy">复制</button><button type="button" data-trigger="btn-paste">粘贴</button><button type="button" data-trigger="btn-delete-control">删除构件</button></div></details>
+  <details class="workspace-menu" id="view-menu">
+    <summary>查看</summary>
+    <div class="view-options">
+      <details class="view-toolbar-menu" data-submenu>
+        <summary>工具栏</summary>
+        <div class="view-toolbar-options">
+          <label><input type="checkbox" data-view="common" checked>常用工具栏</label>
+          <label><input type="checkbox" data-view="layout" checked>布局工具栏</label>
+          <label><input type="checkbox" data-view="palette" checked>构件工具栏</label>
+        </div>
+      </details>
+      <label><input type="checkbox" data-view="status" checked>状态栏</label>
+      <label><input type="checkbox" data-view="tree" checked>工程管理器</label>
+      <label><input type="checkbox" data-view="inspector" checked>属性栏</label>
+      <div class="view-rule"></div>
+      <label><input type="checkbox" data-view="grid">显示网格</label>
+      <label><input type="checkbox" data-view="rulers" checked>显示标尺</label>
+      <label class="view-grid-size">网格间距 <input id="view-grid-size" type="number" value="16" min="4" max="100" step="1" aria-label="网格间距（像素）"> px</label>
+      <label><input id="show-control-names" type="checkbox">显示构件名称</label>
+    </div>
+  </details>
+  <details class="workspace-menu"><summary>插入</summary><div id="insert-menu"></div></details>
+  <details class="workspace-menu"><summary>布局</summary><div id="layout-menu"></div></details>
+  <details class="workspace-menu"><summary>工具</summary><div><button type="button" data-trigger="btn-validate">检查工程</button></div></details>
+
+  <div class="pane-tools">
+    <button type="button" class="icon-tool panel-toggle" data-panel="tree" aria-controls="tree-pane" aria-expanded="false" title="工程管理器" aria-label="工程管理器"><svg class="tool-icon" aria-hidden="true"><use href="#icon-panels"></use></svg></button>
+    <button type="button" class="icon-tool panel-toggle" data-panel="inspector" aria-controls="inspector" aria-expanded="false" title="属性面板" aria-label="属性面板"><svg class="tool-icon" aria-hidden="true"><use href="#icon-properties"></use></svg></button>
+  </div>
+</nav>
+<div id="editor-toolbar" aria-label="编辑工具栏">
+  <div class="tool-group project-shortcuts">
+    <button type="button" class="icon-tool" data-trigger="btn-new-project" title="新建项目" aria-label="新建项目"><svg class="tool-icon" aria-hidden="true"><use href="#icon-file"></use></svg></button>
+    <button type="button" class="icon-tool" data-trigger="btn-export-mcp" title="导出 MCP" aria-label="导出 MCP"><svg class="tool-icon" aria-hidden="true"><use href="#icon-export"></use></svg></button>
+  </div>
+  <div id="canvas-tools" class="module-tools" role="group" aria-label="构件编辑">
+    <div class="tool-group">
+      <button type="button" id="btn-undo" class="icon-tool" title="撤销 Ctrl+Z" aria-label="撤销"><svg class="tool-icon" aria-hidden="true"><use href="#icon-undo"></use></svg></button>
+      <button type="button" id="btn-redo" class="icon-tool" title="重做 Ctrl+Y" aria-label="重做"><svg class="tool-icon" aria-hidden="true"><use href="#icon-redo"></use></svg></button>
+    </div>
+    <div class="tool-group">
+      <button type="button" id="btn-cut" class="icon-tool" title="剪切 Ctrl+X" aria-label="剪切"><svg class="tool-icon" aria-hidden="true"><use href="#icon-cut"></use></svg></button>
+      <button type="button" id="btn-copy" class="icon-tool" title="复制 Ctrl+C" aria-label="复制" disabled><svg class="tool-icon" aria-hidden="true"><use href="#icon-copy"></use></svg></button>
+      <button type="button" id="btn-delete-control" class="icon-tool" title="删除选中构件" aria-label="删除选中构件"><svg class="tool-icon" aria-hidden="true"><use href="#icon-trash"></use></svg></button>
+      <button type="button" id="btn-paste" class="icon-tool" title="粘贴 Ctrl+V" aria-label="粘贴"><svg class="tool-icon" aria-hidden="true"><use href="#icon-paste"></use></svg></button>
+    </div>
+    <div class="tool-group">
+      <button type="button" id="btn-validate" class="icon-tool" title="检查工程" aria-label="检查工程"><svg class="tool-icon" aria-hidden="true"><use href="#icon-check"></use></svg></button>
+    </div>
+    <div class="view-controls">
+      <div class="state-tools" role="group" aria-label="画布状态">
+        <span class="state-label">状态</span>
+        <button type="button" id="state-prev" class="mini" title="上一状态" aria-label="上一状态">‹</button>
+        <span id="state-btns"></span>
+        <button type="button" id="state-next" class="mini" title="下一状态" aria-label="下一状态">›</button>
+      </div>
+      <button type="button" id="condition-preview" class="button" aria-pressed="false" hidden>条件预览</button>
+      <label class="zoom-wrap">缩放 <input id="zoom" aria-label="画布缩放" type="range" min="30" max="150" value="100"><output id="zoom-val" class="zoom-val" for="zoom">100%</output></label>
+    </div>
+  </div>
+  <div id="vars-tools" class="module-tools" role="group" aria-label="实时数据库工具" hidden>
+    <div class="tool-group">
+      <button type="button" id="vw-add" class="icon-tool" title="新增对象" aria-label="新增对象"><svg class="tool-icon" aria-hidden="true"><use href="#icon-plus"></use></svg></button>
+      <button type="button" id="vw-delete" class="icon-tool vw-delete" title="删除变量" aria-label="删除变量" disabled><svg class="tool-icon" aria-hidden="true"><use href="#icon-trash"></use></svg></button>
+      <details class="workspace-menu"><summary>批量</summary><div>
+        <button type="button" id="vw-batch">成组增加</button>
+      </div></details>
+    </div>
+    <div class="tool-group">
+      <button type="button" id="vw-copy" class="icon-tool" title="复制变量 Ctrl+C" aria-label="复制变量" disabled><svg class="tool-icon" aria-hidden="true"><use href="#icon-copy"></use></svg></button>
+      <button type="button" id="vw-paste" class="icon-tool" title="粘贴变量 Ctrl+V" aria-label="粘贴变量" disabled><svg class="tool-icon" aria-hidden="true"><use href="#icon-paste"></use></svg></button>
+    </div>
+    <label class="vw-search">
+      <svg class="tool-icon" aria-hidden="true"><use href="#icon-search"></use></svg><input type="search" id="vw-search" aria-label="搜索变量" placeholder="搜索名称、类型、注释">
+    </label>
+  </div>
+
+</div>
+
+<div id="layout-toolbar" aria-label="布局工具">
+    <div class="tool-group layout-align" data-layout-group="对齐">
+      <button type="button" class="icon-tool" data-canvas-command="left" title="左对齐 Ctrl+←" aria-label="左对齐"><svg class="tool-icon" aria-hidden="true"><use href="#icon-layout-left"></use></svg></button>
+      <button type="button" class="icon-tool" data-canvas-command="right" title="右对齐 Ctrl+→" aria-label="右对齐"><svg class="tool-icon" aria-hidden="true"><use href="#icon-layout-right"></use></svg></button>
+      <button type="button" class="icon-tool" data-canvas-command="top" title="上对齐 Ctrl+↑" aria-label="上对齐"><svg class="tool-icon" aria-hidden="true"><use href="#icon-layout-top"></use></svg></button>
+      <button type="button" class="icon-tool" data-canvas-command="bottom" title="下对齐 Ctrl+↓" aria-label="下对齐"><svg class="tool-icon" aria-hidden="true"><use href="#icon-layout-bottom"></use></svg></button>
+      <button type="button" class="icon-tool" data-canvas-command="center-y" title="垂直居中" aria-label="垂直居中"><svg class="tool-icon" aria-hidden="true"><use href="#icon-layout-center-y"></use></svg></button>
+      <button type="button" class="icon-tool" data-canvas-command="center-x" title="水平居中" aria-label="水平居中"><svg class="tool-icon" aria-hidden="true"><use href="#icon-layout-center-x"></use></svg></button>
+      <button type="button" class="icon-tool" data-canvas-command="center-both" title="中心对齐" aria-label="中心对齐"><svg class="tool-icon" aria-hidden="true"><use href="#icon-layout-center-both"></use></svg></button>
+    </div>
+    <div class="tool-group layout-spread" data-layout-group="均匀分布">
+      <button type="button" class="icon-tool" data-canvas-command="spread-y" title="纵向等间距" aria-label="纵向等间距"><svg class="tool-icon" aria-hidden="true"><use href="#icon-layout-spread-y"></use></svg></button>
+      <button type="button" class="icon-tool" data-canvas-command="spread-x" title="横向等间距" aria-label="横向等间距"><svg class="tool-icon" aria-hidden="true"><use href="#icon-layout-spread-x"></use></svg></button>
+    </div>
+    <div class="tool-group layout-size" data-layout-group="统一尺寸">
+      <button type="button" class="icon-tool" data-canvas-command="size-height" title="等高" aria-label="等高"><svg class="tool-icon" aria-hidden="true"><use href="#icon-layout-size-height"></use></svg></button>
+      <button type="button" class="icon-tool" data-canvas-command="size-width" title="等宽" aria-label="等宽"><svg class="tool-icon" aria-hidden="true"><use href="#icon-layout-size-width"></use></svg></button>
+      <button type="button" class="icon-tool" data-canvas-command="size-both" title="等高宽" aria-label="等高宽"><svg class="tool-icon" aria-hidden="true"><use href="#icon-layout-size-both"></use></svg></button>
+    </div>
+    <div class="tool-group layout-layer" data-layout-group="叠放次序">
+      <button type="button" class="icon-tool" data-canvas-command="front" title="置顶" aria-label="置顶"><svg class="tool-icon" aria-hidden="true"><use href="#icon-layout-front"></use></svg></button>
+      <button type="button" class="icon-tool" data-canvas-command="raise" title="上移一层" aria-label="上移一层"><svg class="tool-icon" aria-hidden="true"><use href="#icon-layout-raise"></use></svg></button>
+      <button type="button" class="icon-tool" data-canvas-command="lower" title="下移一层" aria-label="下移一层"><svg class="tool-icon" aria-hidden="true"><use href="#icon-layout-lower"></use></svg></button>
+      <button type="button" class="icon-tool" data-canvas-command="back" title="置底" aria-label="置底"><svg class="tool-icon" aria-hidden="true"><use href="#icon-layout-back"></use></svg></button>
+    </div>
+      <div class="tool-group" role="group" aria-label="构件组合" data-layout-group="组合">
+        <button type="button" id="btn-group" class="icon-tool" title="组合构件" aria-label="组合构件" disabled><svg class="tool-icon" aria-hidden="true"><use href="#icon-group"></use></svg></button>
+        <button type="button" id="btn-ungroup" class="icon-tool" title="取消组合" aria-label="取消组合" disabled><svg class="tool-icon" aria-hidden="true"><use href="#icon-ungroup"></use></svg></button>
+      </div>
+
+</div>
+<div id="palette-scroll" aria-label="构件库"><button type="button" class="icon-tool" id="btn-select-tool" aria-pressed="true" title="选择构件" aria-label="选择构件"><svg class="tool-icon" aria-hidden="true"><use href="#icon-arrow"></use></svg></button><div id="palette"></div></div>
+<div id="main">
+  <!-- 左：窗口/控件目录树 -->
+  <aside id="tree-pane">
+    <div class="pane-resizer" data-resize="tree" role="separator" aria-orientation="vertical" aria-controls="tree-pane" aria-label="调整工程管理器宽度" tabindex="0"></div>
+    <div class="pane-title tree-heading project-tree-heading">工程管理器</div>
+    <nav id="area-tabs" class="area-tabs" aria-label="工作区">
+      <div class="tree-module-row">
+        <button type="button" id="view-user" class="area-tab cur" data-area="user" aria-pressed="true"><svg class="tool-icon" aria-hidden="true"><use href="#icon-window"></use></svg>用户窗口</button>
+        <details id="window-order" class="workspace-menu">
+          <summary class="icon-tool" aria-label="窗口排序" title="窗口排序 · 默认">
+            <svg class="tool-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5h11M3 10h8M3 15h5M18 5v14m-4-4 4 4 4-4"/></svg>
+          </summary>
+          <div role="group" aria-label="窗口排序方式">
+            <button type="button" data-order="default">默认</button>
+            <button type="button" data-order="asc">名称升序</button>
+            <button type="button" data-order="desc">名称降序</button>
+          </div>
+        </details>
+        <button type="button" id="btn-add-win" class="icon-tool" title="新建窗口" aria-label="新建窗口"><svg class="tool-icon" aria-hidden="true"><use href="#icon-plus"></use></svg></button>
+      </div>
+      <div id="side-tree"><div id="tree-scroll"><div id="tree"></div></div></div>
+      <button type="button" id="view-vars" class="area-tab" data-area="vars" aria-pressed="false"><svg class="tool-icon" aria-hidden="true"><use href="#icon-database"></use></svg>实时数据库</button>
+    </nav>
+    <div id="side-vars" class="hidden">
+      <div class="pane-title">变量 <span id="var-count" class="hint"></span></div>
+      <div id="var-list"></div>
+      <div class="var-add">
+        <input id="var-name" placeholder="变量名" style="flex:1;min-width:70px">
+        <select id="var-type">
+          <option>整数</option><option>浮点数</option><option>字符串</option><option>组对象</option>
+        </select>
+        <input id="var-init" placeholder="初值" value="0" style="width:52px">
+        <button type="button" id="var-add-btn" class="mini">+ 添加</button>
+      </div>
+      <div class="hint" style="margin-top:6px">所有变量均为内部变量；设备动作由驱动模块关联寄存器。</div>
+    </div>
+  </aside>
+
+  <!-- 中：画布 -->
+  <section id="canvas-pane">
+    <nav id="tabbar" aria-label="已打开的窗口"></nav>
+    <!-- 标尺 + 画布滚动区（参考原厂：上/左标尺 + 左上角对齐按钮）-->
+    <div id="canvas-area">
+      <button id="ruler-corner" title="对齐到左上角（滚动归零）">⌗</button>
+      <div id="ruler-h"><div id="ruler-h-ticks"></div></div>
+      <div id="ruler-v"><div id="ruler-v-ticks"></div></div>
+      <div id="canvas-wrap" tabindex="-1">
+        <div id="canvas-stage"><div id="canvas"></div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 右：属性面板 -->
+  <aside id="inspector">
+    <div class="pane-resizer" data-resize="inspector" role="separator" aria-orientation="vertical" aria-controls="inspector" aria-label="调整属性栏宽度" tabindex="0"></div>
+    <div class="inspector-heading">
+      <h2 class="insp-title" id="insp-title">窗口属性</h2>
+      <button type="button" class="icon-tool" id="btn-insp-vcheck" title="检查变量引用" aria-label="检查变量引用"><svg class="tool-icon" aria-hidden="true"><use href="#icon-check"></use></svg></button>
+    </div>
+    <div class="tabs" aria-label="属性页">
+      <button type="button" class="tab active" data-tab="base" aria-pressed="true">基础</button>
+      <button type="button" class="tab" data-tab="func" aria-pressed="false">功能</button>
+      <button type="button" class="tab" data-tab="events" aria-pressed="false" hidden>事件</button>
+    </div>
+    <div id="inspector-body"></div>
+    <div id="insp-footer" class="hidden"></div>
+  </aside>
+
+  <!-- 实时数据工作区（2026-11-24 设计要求）：切到「实时数据」时隐藏画布与构件属性，全屏变量功能 -->
+  <section id="vars-workarea" class="hidden" aria-labelledby="vw-title">
+    <div class="vw-body">
+      <div class="vw-heading">
+        <h2 id="vw-title" title="双击编辑 · Ctrl+单击加选 · Shift+单击选范围">实时数据库</h2>
+        <span id="vw-count" class="hint"></span>
+      </div>
+      <div class="vw-list-wrap">
+        <table id="vw-table">
+          <colgroup><col><col><col><col><col><col><col><col><col></colgroup>
+          <thead><tr>
+            <th data-sort="serial" title="按 MCP 对象编号升序">序号</th>
+            <th data-sort="name">名称</th>
+            <th data-sort="type">类型</th>
+            <th>初值</th>
+            <th data-sort="note">注释</th>
+            <th data-sort="hold">掉电保持</th>
+            <th>报警属性</th>
+            <th>存盘属性</th>
+            <th>指针</th>
+          </tr></thead>
+          <tbody id="vw-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+</div>
+
+<dialog id="condition-dialog" class="vw-dialog" aria-labelledby="condition-title"><form method="dialog">
+  <header class="dialog-head"><h2 id="condition-title">条件预览</h2></header>
+  <div class="dialog-body">
+    <p class="muted">勾选要模拟为成立的表达式。设置仅用于当前窗口的画布预览。</p>
+    <div id="condition-list"></div>
+  </div>
+  <footer class="dialog-foot">
+    <button class="button" value="reset">显示全部</button>
+    <button class="button" value="cancel" autofocus>取消</button>
+    <button class="button primary" value="apply">应用预览</button>
+  </footer>
+</form></dialog>
+<dialog id="vw-editor" class="vw-dialog" aria-labelledby="vw-editor-title"><form id="vw-editor-form" novalidate>
+  <header class="dialog-head"><div><h2 id="vw-editor-title">变量属性</h2><div class="muted" id="vw-editor-context"></div></div><button type="button" class="button close" data-vw-close aria-label="关闭">×</button></header>
+  <nav class="editor-tabs" id="vw-editor-tabs" role="tablist" aria-label="变量属性页"></nav>
+  <div class="dialog-body" id="vw-editor-body"></div>
+  <p class="problem" id="vw-editor-error" role="alert" hidden></p>
+  <footer class="dialog-foot"><button type="button" class="button vw-delete" id="vw-editor-delete" hidden>删除变量</button><button type="button" class="button" data-vw-close>取消</button><button type="submit" class="button primary" id="vw-editor-save">保存</button></footer>
+</form></dialog>
+<dialog id="vw-batch-dialog" class="vw-dialog vw-batch-dialog" aria-labelledby="vw-batch-title"><form id="vw-batch-form">
+  <header class="dialog-head"><h2 id="vw-batch-title">成组增加对象</h2><button type="button" class="button close" data-vw-close aria-label="关闭">×</button></header>
+  <div class="dialog-body"><div class="two-fields">
+    <label class="field"><span>名称前缀</span><input id="vw-batch-prefix" value="Data" required></label>
+    <label class="field"><span>类型</span><select id="vw-batch-type"></select></label>
+    <label class="field"><span>起始编号</span><input type="number" id="vw-batch-start" value="1" min="0" max="999999" required></label>
+    <label class="field"><span>创建数量</span><input type="number" id="vw-batch-count" value="4" min="1" max="200" required></label>
+    <label class="field" id="vw-batch-init-field"><span>初值</span><input id="vw-batch-init" value="0"></label>
+    <label class="field"><span>注释</span><input id="vw-batch-note"></label>
+  </div><p class="muted" id="vw-batch-preview" style="margin-top:10px"></p></div>
+  <p class="problem" id="vw-batch-error" role="alert" hidden></p>
+  <footer class="dialog-foot"><button type="button" class="button" data-vw-close>取消</button><button type="submit" class="button primary">创建</button></footer>
+</form></dialog>
+
+<div id="toast"></div>
+<dialog id="vw-delete-dialog" class="vw-dialog vw-batch-dialog" aria-labelledby="vw-delete-title"><form id="vw-delete-form">
+  <header class="dialog-head"><h2 id="vw-delete-title">删除变量</h2><button type="button" class="button close" data-vw-close aria-label="关闭">×</button></header>
+  <div class="dialog-body"><p id="vw-delete-message"></p><ul id="vw-delete-names"></ul></div>
+  <p class="problem" id="vw-delete-error" role="alert" hidden></p>
+  <footer class="dialog-foot"><button type="button" class="button" data-vw-close autofocus>取消</button><button type="submit" class="button primary danger">删除</button></footer>
+</form></dialog>
+
+<div id="modal" class="hidden"><div id="modal-box"></div></div>
+<div id="picker"></div>
+
+<!-- 导出进度弹窗：生成中显示阶段+目录+计时，完成后显示完整路径，10 秒自动关闭（可手动关）-->
+<div id="export-modal" class="hidden">
+  <div class="em-box">
+    <div class="em-head"><span id="em-icon">⏳</span><span id="em-title">生成 MCP 工程</span></div>
+    <div id="em-bar-wrap"><div id="em-bar"></div></div>
+    <div id="em-stage" class="em-stage" role="status">准备中…</div>
+    <ul id="em-stages" class="stages-list"></ul>
+    <div class="em-row"><span class="em-k">输出路径</span><span id="em-path" class="em-v">—</span></div>
+    <div class="em-row"><span class="em-k">导出模式</span><span id="em-mode" class="em-v">—</span></div>
+    <div class="em-row"><span class="em-k">已用时</span><span id="em-time" class="em-v">0.0s</span></div>
+    <div id="em-err" class="em-err hidden" role="alert"></div>
+    <div class="em-foot">
+      <span id="em-countdown" class="em-countdown hidden"></span>
+      <button id="em-open-folder" class="hidden" title="在资源管理器中打开导出目录">📂 打开文件夹</button>
+      <button id="em-close" class="primary" disabled>关闭</button>
+    </div>
+  </div>
+</div>
+
+<!-- 2026-11-24 设计要求：空载体欢迎页——打开载体是空的，人工选择新建（选目录+输名称）或打开已有项目 -->
+<div id="welcome">
+  <div class="welcome-card">
+    <button type="button" id="wl-return" hidden>← 返回编辑器</button>
+    <div class="wl-logo">Mcgs Studio</div>
+    <div class="wl-sub">适配昆仑通态 McgsPro 3.3.6 · 第三方辅助工具，非昆仑通态官方产物</div>
+    <div class="welcome-actions">
+      <button id="wl-new" class="wl-btn" aria-controls="wl-new-form" aria-expanded="false">📁＋ 新建项目</button>
+      <button id="wl-open" class="wl-btn">📂 打开已有项目</button>
+    </div>
+    <form id="wl-new-form" hidden>
+      <div class="field wl-location">
+        <label for="wl-parent">项目目录</label>
+        <input id="wl-parent" readonly>
+        <button id="wl-browse" type="button">浏览…</button>
+      </div>
+      <div class="field">
+        <label for="wl-name">项目名称</label>
+        <input id="wl-name" required>
+      </div>
+      <div class="field">
+        <label for="wl-resolution">分辨率</label>
+        <select id="wl-resolution">
+          <option value="480,272">480 × 272</option>
+          <option value="800,480" selected>800 × 480</option>
+          <option value="1024,600">1024 × 600</option>
+          <option value="1024,768">1024 × 768</option>
+          <option value="1920,1080">1920 × 1080</option>
+        </select>
+      </div>
+      <div class="mb-actions">
+        <button id="wl-cancel" type="button">取消</button>
+        <button id="wl-create" class="primary" type="submit" disabled>创建</button>
+      </div>
+    </form>
+    <section id="wl-recent" aria-labelledby="wl-recent-title" hidden>
+      <div class="wl-recent-heading">
+        <div class="wl-title" id="wl-recent-title">最近项目</div>
+        <button type="button" id="wl-clear-recent">清空记录</button>
+      </div>
+      <div id="wl-recent-list"></div>
+    </section>
+    <!-- BEGIN WELCOME PROMOTION -->
+    <div class="wl-promo">
+      <img class="wl-qr" src="/static/douyin_avatar.png" alt="抖音二维码头像">
+      <div class="wl-meta">
+        <div class="nick"><span class="dy-badge">抖音</span>🌈实干兴邦！</div>
+        <div class="dyid">抖音号：<b>160198084</b></div>
+      </div>
+    </div>
+    <div class="wl-get">
+      <span>获取最新版 Skill 请扫码关注</span><span class="dot">·</span><span class="author">作者 Ranchen</span>
+    </div>
+    <!-- END WELCOME PROMOTION -->
+  </div>
+</div>
+  <div class="editor-status">
+    <span id="status" class="status" role="status">就绪</span>
+    <span id="mcp-save-status" class="hint" hidden>JSON 已保存 · MCP 待导出</span>
+    <span id="rev" class="rev"></span>
+    <span id="workspace-status"></span><span id="project-resolution" hidden></span>
+    <span id="vw-selection" hidden></span>
+  </div>
+<script src="/static/realtime.js?v=20261204-layout6"></script>
+<script src="/static/app.js?v=20261204-layout6"></script>
+</body>
+</html>

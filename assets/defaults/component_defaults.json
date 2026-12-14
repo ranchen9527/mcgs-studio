@@ -1,0 +1,426 @@
+{
+ "source": "Mcgs Studio 3.3.6 构件记录（按工程格式整理）",
+ "version": "3.3.6",
+ "kinds": {
+  "位图": {
+   "rect": [
+    233,
+    163,
+    100,
+    61
+   ],
+   "color": {
+    "border": [
+     0,
+     0,
+     0
+    ]
+   },
+   "border_width": 1,
+   "type_id": "0x5009",
+   "sample": "控件5"
+  },
+  "矩形": {
+   "rect": [
+    84,
+    32,
+    100,
+    60
+   ],
+   "color": {
+    "border": [
+     0,
+     0,
+     0
+    ]
+   },
+   "border_width": 2,
+   "type_id": "0x5004",
+   "sample": "控件0"
+  },
+  "圆角矩形": {
+   "rect": [
+    233,
+    32,
+    100,
+    60
+   ],
+   "color": {
+    "border": [
+     0,
+     0,
+     0
+    ]
+   },
+   "border_width": 2,
+   "type_id": "0x5005",
+   "sample": "控件1",
+   "radius": [
+    10,
+    10
+   ],
+   "radius_note": "新建圆角默认半径为 10。"
+  },
+  "椭圆": {
+   "rect": [
+    382,
+    32,
+    100,
+    60
+   ],
+   "color": {
+    "border": [
+     0,
+     0,
+     0
+    ]
+   },
+   "border_width": 2,
+   "type_id": "0x5006",
+   "sample": "控件2"
+  },
+  "直线": {
+   "rect": [
+    531,
+    57,
+    144,
+    0
+   ],
+   "color": {
+    "fill": [
+     192,
+     192,
+     192
+    ],
+    "border": [
+     0,
+     0,
+     0
+    ]
+   },
+   "border_width": 2,
+   "type_id": "0x5002",
+   "sample": "控件3",
+   "rect_note": "2026-11-20 官方样例解析：直线 bounds 与逻辑参数恒等——横线高0、竖线宽0、斜线都非0、宽高可负"
+  },
+  "标签": {
+   "rect": [
+    84,
+    160,
+    100,
+    60
+   ],
+   "color": {
+    "fill": [
+     255,
+     255,
+     255
+    ],
+    "border": [
+     0,
+     0,
+     0
+    ],
+    "text": [
+     0,
+     0,
+     0
+    ]
+   },
+   "border_width": 2,
+   "font": {
+    "family": "宋体",
+    "weight": 700,
+    "lfHeight": 19
+   },
+   "align": {
+    "h": 1,
+    "v": 1
+   },
+   "text": "标签",
+   "type_id": "0x5008",
+   "sample": "控件4",
+   "fontSize": 14
+  },
+  "输入框": {
+   "rect": [
+    382,
+    159,
+    100,
+    60
+   ],
+   "color": {
+    "fill": [
+     255,
+     255,
+     255
+    ],
+    "border": [
+     0,
+     0,
+     0
+    ]
+   },
+   "border_width": 1,
+   "type_id": "0x5025",
+   "sample": "控件6",
+   "border_type": 2,
+   "align": {
+    "h": 1,
+    "v": 1
+   },
+   "note": "2026-11-20 两次校正后定稿：填充色=白色（InputRecord.appearance 0xFFFFFF 实锤；属性页下拉空白即白色显示）；边界三维/对齐中/字号14（lfHeight 19）",
+   "fontSize": 14,
+   "font": {
+    "family": "宋体",
+    "lfHeight": 19,
+    "weight": 700
+   },
+   "text": ""
+  },
+  "百分比填充": {
+   "rect": [
+    554,
+    157,
+    100,
+    60
+   ],
+   "color": {
+    "fill": [
+     128,
+     128,
+     128
+    ],
+    "border": [
+     0,
+     0,
+     0
+    ]
+   },
+   "border_width": 1,
+   "type_id": "0x5031",
+   "sample": "控件7",
+   "border_type": 2
+  },
+  "标准按钮": {
+   "rect": [
+    84,
+    281,
+    100,
+    60
+   ],
+   "color": {
+    "fill": null,
+    "border": null
+   },
+   "border_width": 1,
+   "text": "抬起",
+   "type_id": "0x5027",
+   "sample": "控件8",
+   "font": {
+    "family": "宋体",
+    "lfHeight": 19,
+    "weight": 700
+   },
+   "fontSize": 14,
+   "font_note": "涉及文本的构件默认字体宋体（字号=属性页14↔lfHeight19）",
+   "down_text": "按下",
+   "image": null,
+   "down": {
+    "image": null
+   }
+  },
+  "动画按钮": {
+   "rect": [
+    233,
+    283,
+    100,
+    60
+   ],
+   "color": {
+    "fill": null,
+    "border": null
+   },
+   "border_width": 1,
+   "text": "OFF",
+   "multistate": {
+    "states": 2,
+    "texts": [
+     "OFF",
+     "ON"
+    ]
+   },
+   "type_id": "0x5028",
+   "sample": "控件9",
+   "font": {
+    "family": "宋体",
+    "lfHeight": 19,
+    "weight": 700
+   },
+   "fontSize": 14,
+   "font_note": "涉及文本的构件默认字体宋体（字号=属性页14↔lfHeight19）"
+  },
+  "动画显示": {
+   "rect": [
+    402,
+    283,
+    60,
+    60
+   ],
+   "color": {
+    "fill": null,
+    "border": null
+   },
+   "border_width": 1,
+   "text": "",
+   "multistate": {
+    "states": 2,
+    "texts": [
+     "",
+     ""
+    ]
+   },
+   "type_id": "0x502a",
+   "sample": "控件10",
+   "font": {
+    "family": "宋体",
+    "lfHeight": 19,
+    "weight": 700
+   },
+   "fontSize": 14,
+   "font_note": "涉及文本的构件默认字体宋体（字号=属性页14↔lfHeight19）"
+  },
+  "组合框": {
+   "rect": [
+    524,
+    291,
+    160,
+    157
+   ],
+   "color": {
+    "fill": null,
+    "border": null
+   },
+   "border_width": 1,
+   "type_id": "0x503c",
+   "sample": "组合框_0"
+  },
+  "实时曲线": {
+   "rect": [
+    8,
+    80,
+    343,
+    249
+   ],
+   "color": {
+    "fill": [
+     234,
+     234,
+     238
+    ],
+    "border": [
+     128,
+     128,
+     128
+    ]
+   },
+   "border_width": 1,
+   "type_id": "0x502d",
+   "sample": "实时曲线_0"
+  },
+  "历史曲线": {
+   "rect": [
+    420,
+    80,
+    343,
+    249
+   ],
+   "color": {
+    "fill": [
+     234,
+     234,
+     238
+    ],
+    "border": [
+     128,
+     128,
+     128
+    ]
+   },
+   "border_width": 1,
+   "type_id": "0x502e",
+   "sample": "历史曲线_0"
+  },
+  "报警浏览": {
+   "rect": [
+    397,
+    7,
+    397,
+    217
+   ],
+   "color": {
+    "fill": [
+     192,
+     192,
+     192
+    ],
+    "border": [
+     0,
+     0,
+     0
+    ]
+   },
+   "border_width": 1,
+   "type_id": "0x503d",
+   "sample": "报警浏览_0"
+  },
+  "存盘浏览": {
+   "rect": [
+    0,
+    260,
+    397,
+    217
+   ],
+   "color": {
+    "fill": [
+     192,
+     192,
+     192
+    ],
+    "border": [
+     0,
+     0,
+     0
+    ]
+   },
+   "border_width": 1,
+   "type_id": "0x5033",
+   "sample": "存盘浏览_0"
+  }
+ },
+ "notes": [
+  "标签字号按属性页口径改为 14 号（程序内样例读出为 15 号/lfHeight=19，未改成功或非该控件）"
+ ],
+ "fontSizeSpec": {
+  "unit": "pt（MCGS 属性页：8~72 或 初号~八号）",
+  "lfHeightRule": "|lfHeight| = round(pt * 4 / 3)   # 96 DPI",
+  "common": {
+   "初号": 42,
+   "小初": 36,
+   "一号": 26,
+   "小一": 24,
+   "二号": 22,
+   "小二": 18,
+   "三号": 16,
+   "小三": 15,
+   "四号": 14,
+   "小四": 12,
+   "五号": 10.5,
+   "小五": 9,
+   "六号": 7.5,
+   "小六": 6.5,
+   "七号": 5.5,
+   "八号": 5
+  }
+ }
+}
