@@ -175,6 +175,30 @@ def window_control_records(export_dir: Path, idx: dict, win_id: int):
     return w.controls
 
 
+def verify_control_names(spec, export_dir):
+    """Check physical records before either export path publishes the staged file."""
+    _, ids, idx = index_meta(export_dir)
+    for window in spec["windows"]:
+        owner = window["name"]
+        records = window_control_records(export_dir, idx, ids[owner])
+        from label_create import verify_control_name
+        from 原生界面样式 import CommonEnvelope
+        expected = [c["name"] for c in window["controls"]]
+        actual = []
+        for rec in records:
+            cm = CommonEnvelope.parse(rec)
+            verify_control_name(cm)
+            actual.append(cm.name.value)
+        if len(set(expected)) != len(expected) or actual != expected:
+            raise ValueError(f"窗口 {owner} 构件名称、顺序与 JSON 不一致或重名，停止导出")
+        import sync_properties as SP
+        for ctl, rec in zip(window["controls"], records):
+            kind = ctl["kind"]
+            if kind in KIND_TYPE or kind in SP.PANEL_TYPES or kind in SP.PLUGIN_KINDS:
+                if not SP.matches_control(kind, rec, KIND_TYPE):
+                    raise ValueError(f"窗口 {owner} 构件 {ctl['name']} 的类型与 JSON 不一致")
+
+
 def window_control_shas(export_dir: Path, idx: dict, win_id: int) -> list[str]:
     return [sha(c.payload) for c in window_control_records(export_dir, idx, win_id)]
 
@@ -215,7 +239,7 @@ NK = {
     "输入框":    {"bounds", "fill", "border", "line_width", "text_color",
                   "align", "valign", "font", "unit", "unit_settings", "binding",
                   "minimum", "maximum", "format", "password", "natural_decimal",
-                  "decimals", "round_half", "enabled_expression", "disabled_style", "disabled_when_nonzero",
+                  "decimals", "input_digits", "round_half", "enabled_expression", "disabled_style", "disabled_when_nonzero",
                   "image"},   # 2026-11-27：输入框背景图通道打通（0x5025 双镜像）
     "标准按钮":  {"bounds", "fill", "border", "text", "text_color", "align", "valign",
                   "font", "image", "up", "down", "sameProps", "same_attr", "same_image",
@@ -377,8 +401,11 @@ def build_edits(cur: dict, base: dict | None, skipped: list, wname: str, kind: s
     # 固定小数位数=decimals、自然小数=natural_decimal、密码格式=password、
     # 使能表达式=enabled_expression、条件=disabled_when_nonzero、失效样式=disabled_style
     if is_input:
-        input_kind = _TYPE_KIND.get(VARIABLE_KINDS.get(cur.get("inputVar")))
-        previous_kind = _TYPE_KIND.get(VARIABLE_KINDS.get(b.get("inputVar")))
+        def bound_type(control):
+            value = VARIABLE_KINDS.get(control.get("inputVar"))
+            return _TYPE_KIND.get(value, value)
+        input_kind = bound_type(cur)
+        previous_kind = bound_type(b)
         initialize_range = not partial and ((base is None) or (
             changed("inputVar") and input_kind in (1, 2) and previous_kind not in (1, 2)))
         if changed("unit") and "showUnit" not in cur and cur.get("unit") is not None:
@@ -396,16 +423,17 @@ def build_edits(cur: dict, base: dict | None, skipped: list, wname: str, kind: s
         if changed("numberFormat") and cur.get("numberFormat") is not None:
             nf = int(cur["numberFormat"])
             edits["format"] = 0xFFFFFFFF if nf == 3 else nf
-        if changed("decimals") and cur.get("decimals") is not None:
-            edits["decimals"] = int(cur["decimals"])
-        if changed("naturalDecimal"):
-            edits["natural_decimal"] = 1 if cur.get("naturalDecimal") else 0
-            if "decimals" not in edits:      # native 关自然小数时必须带位数
-                edits["decimals"] = int(cur.get("decimals") or 0)
+        if input_kind == 2 and (any(changed(k) for k in
+                ("naturalDecimal","decimals","maxSignificantDigits","minIntegerDigits"))
+                or (not partial and (base is None or changed("inputVar")))):
+            natural = cur.get("naturalDecimal",True)
+            edits["natural_decimal"] = int(natural)
+            edits["input_digits"] = cur.get("maxSignificantDigits",0) if natural else cur.get("minIntegerDigits",1)
+            edits["decimals"] = cur.get("decimals",2)
         if changed("password"):
             edits["password"] = 1 if cur.get("password") else 0
         # 更新样本控件22/25已证实round_half在appearance固定头+8，独立于自然小数。
-        if changed("roundHalf"):
+        if input_kind == 2 and changed("roundHalf"):
             edits["round_half"] = 1 if cur.get("roundHalf") else 0
         if changed("enabledExpression") and cur.get("enabledExpression") is not None:
             edits["enabled_expression"] = str(cur["enabledExpression"])
@@ -753,7 +781,7 @@ def build_edits(cur: dict, base: dict | None, skipped: list, wname: str, kind: s
                 edits.pop('state_aligns', None)
     # 显示输出（2026-11-23 打通，缺口 A4）：标签 CAniOutput edit 通道（变长动画块）。
     # showOutput=true → label_output={expression,fields,off/on}；留空仍保留 enabled，取消勾选才剥除。
-    if kind == "标签" and any(changed(k) for k in ('showOutput','expression','outputType','displayVar','offText','onText','numberFormat','naturalDecimal','decimals','minIntegerDigits','roundHalf')):
+    if kind == "标签" and any(changed(k) for k in ('showOutput','expression','outputType','displayVar','offText','onText','numberFormat','naturalDecimal','decimals','minIntegerDigits','maxSignificantDigits','roundHalf')):
         if cur.get("showOutput"):
             expr = cur.get("expression",cur.get("displayVar", ""))
             ot = cur.get("outputType") or "number"
@@ -859,11 +887,11 @@ def build_edits(cur: dict, base: dict | None, skipped: list, wname: str, kind: s
         edits.pop('font',None)
     # 构件级白名单裁剪：native 对每个构件都有严格 allowed（越界整批拒收），
     # 权威来源 native control_patch 的 allowed + 构件级 extra 校验。
-    if kind == "输入框" and VARIABLE_KINDS.get(cur.get('inputVar')) in ('浮点数','数值','float',2) and (
+    if is_input and input_kind == 2 and (
         (base is None and not partial) or changed("inputVar") or changed("numberFormat")
     ):
         edits['format']=0xffffffff
-    if kind=='输入框' and VARIABLE_KINDS.get(cur.get('inputVar')) in ('字符串','字符','string',3):
+    if is_input and input_kind == 3:
         for key in ('minimum','maximum','format','decimals','natural_decimal'):
             edits.pop(key,None)
     if kind in ('动画按钮','动画显示'):
@@ -894,7 +922,7 @@ def diff_controls(cur: dict, base: dict | None) -> bool:
              "comboImages", "oddBg", "evenBg", "textColor", "rowHeight", "hidePercent", "enabledExpression", "enabledInvert",
              "disabledAppearance", "enabledWhen", "disabledStyle",
              "unit", "showUnit", "nativeCaption", "minValue", "maxValue", "numberFormat", "decimals", "naturalDecimal", "password",
-             "roundHalf", "minIntegerDigits", "alarmObject", "expression", "outputType", "displayVar", "offText", "onText",
+             "roundHalf", "minIntegerDigits", "maxSignificantDigits", "alarmObject", "expression", "outputType", "displayVar", "offText", "onText",
              # 注意：fontFamily 不进比对键——字体族已统一宋体且界面不开放，若参与比对会让
              # 非百分比填充构件产生"空 edits"（native 报 Unknown or empty control edit）。
              "windowAction", "openWindow", "closeWindow", "dataAction", "systemAction",
@@ -1182,121 +1210,52 @@ def build_variables_patch(spec: dict, mcp: Path, sha_base: str) -> dict | None:
     return {"input_sha256": sha_base, "operations": ops}
 
 
-def existing_windows(export_dir: Path, idx: dict) -> dict:
-    """{窗口名: {id, file}}（来自 inspect 导出目录）"""
-    out = {}
-    for row in idx.get("rows", []):
-        if row.get("table") != "WndUser":
-            continue
-        blob = row.get("lbObjects") or {}
-        out[str(row.get("strName"))] = {
-            "id": int(row.get("iID")),
-            "file": (Path(export_dir) / blob["file"]) if blob.get("file") else None,
-        }
-    return out
-
-
-def add_missing_windows(src: dict, export_dir: Path, idx: dict, mcp: Path,
-                        out: Path, report: dict, *, plan_only=False, reuse_first=None):
-    """工程JSON里有、基础工程工程里没有的窗口 → 按 MCGS 契约建出来（2026-11-22 实证，逐字节一致）。
-
-    契约：WndUser +1 行；lbObjects = 独立原生空窗 + 窗口 ID/名称/尺寸/背景/公共引用改到位；
-    其它表不动（工程修订号由 MCGS 自己维护）。
-    写入文件走 scripts/window_transaction.ps1（run.ps1 apply 不支持 insert）。
-    返回 (新 mcp 或 None, 新建窗口名列表)。
-    """
-    sys.path.insert(0, str(NATIVE_TOOL.parent / "native"))
-    import window_add as WA
-    from mcs_window_archive import WindowArchive
-
-    have = existing_windows(export_dir, idx)
-    want = [w for w in (src.get("windows") or [])
-            if str(w.get("name") or "") and str(w["name"]) not in have]
+def add_missing_windows(src, active, mcp, out, inspect):
+    """Insert new windows in a guarded copy and return its verified snapshot."""
+    digest, have, idx = index_meta(active)
+    want = [w for w in src["windows"] if w["name"] not in have]
     if not want:
-        return None, []
-
+        return mcp, active, []
     if not have and not any(t["table"] == "WndUser" and t["rows"] == 0 for t in idx["tables"]):
         raise ValueError("无法确认空窗口表")
-    ordinary = WA.default_record()
-    first = WA.default_record(first=True)
-    resolution = src.get("project", {}).get("resolution") or [800, 480]
+    sys.path.insert(0, str(NATIVE_TOOL.parent / "native"))
+    import window_add as WA
 
     wdir = out / "addwin"
-    wdir.mkdir(parents=True, exist_ok=True)
-    next_id = WA.next_window_id([v["id"] for v in have.values()])
-    # refWindow 指定公共窗口名，兼容旧 refPublic，先分配整批 ID。
-    # AI 规划成「引用 XX 窗口」时 XX 就是公共窗口 → 解析成该窗口的 iID 写进 event_tail。
-    name2id = {nm: info["id"] for nm, info in have.items()}
-    plan_ids = {}
-    for window in want:
-        name = window["name"]
-        if name == reuse_first:
-            plan_ids[name] = 1
-        else:
-            plan_ids[name] = next_id
-            next_id += 1
-    name2id.update(plan_ids)
-    entries, made = [], []
-    for w in want:
-        nm = str(w["name"])
-        next_id = plan_ids[nm]
-        size = w.get("size") or resolution
-        from window_props_patch import encode_bg
-        bg = w.get("bg")
-        ref = w.get("refWindow", w.get("refPublic"))
-        if isinstance(ref, dict):
-            ref = ref.get("name")
-        if ref and ref not in name2id:
-            raise ValueError(f"公共窗口不存在：{ref}")
-        blob = WA.make_window_blob(
-            first if nm == reuse_first or (not have and next_id == 1) else ordinary,
-            name=nm, size=size, bg=WA.DEFAULT_BG if bg is None else encode_bg(bg),
-            new_id=next_id, child=bool(w.get("child")),
-            child_mode=int(w.get("childMode") if w.get("childMode") is not None else 1),
-            ref_public=name2id.get(ref))
-        WA.verify_window(blob, next_id, nm)
-        fn = "wnd_%d.bin" % next_id
-        (wdir / fn).write_bytes(blob)
-        entries.append({"key": next_id, "strName": nm, "strNote": str(w.get("note", WA.DEFAULT_NOTE) or ""),
-                        "blob_file": fn, "blob_sha256": sha(blob)})
-        made.append(nm)
+    wdir.mkdir()
+    resolution = src.get("project", {}).get("resolution") or WA.DEFAULT_SIZE
+    entries = []
+    for ident, name, note, raw in WA.window_records(want, resolution, have):
+        path = wdir / f"wnd_{ident}.bin"
+        path.write_bytes(raw)
+        entries.append(dict(key=ident, strName=name, strNote=note, blob_file=path.name, blob_sha256=sha(raw)))
 
-    manifest = WA.build_insert_manifest(sha(mcp.read_bytes()), entries)
-    mpath = wdir / "addwin-manifest.json"
-    mpath.write_text(json.dumps(manifest, ensure_ascii=False, indent=2), encoding="utf-8")
-    if plan_only:
-        return mpath, made
+    manifest = wdir / "addwin-manifest.json"
+    manifest.write_text(json.dumps(WA.build_insert_manifest(digest, entries), ensure_ascii=False), encoding="utf-8")
     target = out / "applied_addwin.mcp"
-    rpath = wdir / "addwin-report.json"
-    for stale in (target, rpath):
-        if stale.exists():
-            stale.unlink()
+    report = wdir / "addwin-report.json"
     ps1 = NATIVE_TOOL.parent / "window_transaction.ps1"
-    proc = subprocess.run(
+    proc = _run_export_process(
         ["pwsh", "-NoProfile", "-NonInteractive", "-WindowStyle", "Hidden", "-File", str(ps1),
-         "-输入快照", str(mcp), "-事务清单", str(mpath),
-         "-预期清单哈希", sha(mpath.read_bytes()),
-         "-输出工程", str(target), "-报告路径", str(rpath), "-Commit"],
-        capture_output=True, text=True, encoding="utf-8", errors="replace", creationflags=getattr(subprocess, 'CREATE_NO_WINDOW', 0))
-    if proc.returncode != 0 or not target.exists():
+         "-输入快照", str(mcp), "-事务清单", str(manifest), "-预期清单哈希", sha(manifest.read_bytes()),
+         "-输出工程", str(target), "-报告路径", str(report), "-Commit"], report=report)
+    if proc.returncode != 0 and not proc.exit_stalled:
         raise RuntimeError("建窗口失败：\n" + (proc.stderr or proc.stdout)[-1500:])
-    result = json.loads(rpath.read_text(encoding="utf-8-sig"))
-    if not result["committed"] or result["output_sha256"] != sha(target.read_bytes()):
+    receipt = load_json(report)
+    if not all(receipt.get(flag) is True for flag in ("preflight_passed", "committed",
+               "all_unlisted_rows_and_fields_exact", "all_written_values_reread_equal")):
         raise ValueError("新增窗口事务回读报告不符")
-    readback = run_inspect(target, out / "window_readback")
-    actual = existing_windows(readback, index_meta(readback)[2])
-    _dims = []
+    verify_receipt_hashes(receipt, mcp, manifest, target)
+    readback = inspect(target, out)
+    actual = {r["strName"]: r for r in index_meta(readback)[2]["rows"] if r["table"] == "WndUser"}
     for item in entries:
         name = item["strName"]
         row = actual[name]
-        raw = row["file"].read_bytes()
-        if row["id"] != item["key"] or sha(raw) != item["blob_sha256"]:
+        raw = (readback / row["lbObjects"]["file"]).read_bytes()
+        if row["iID"] != item["key"] or sha(raw) != item["blob_sha256"]:
             raise ValueError(f"新增窗口回读不符：{name}")
-        props = WA.verify_window(raw, row["id"], name)
-        _dims.append({"name": name, "size": props["size"]})
-    report.setdefault("stages", []).append({"stage": "add_windows", "windows": made,
-                                           "readback": _dims})
-    return target, made
+        WA.verify_window(raw, row["iID"], name)
+    return target, readback, [item["strName"] for item in entries]
 
 
 def delete_variables_by_name(mcp: Path, names, out: Path, report: dict):
@@ -1379,46 +1338,6 @@ def delete_variables_by_name(mcp: Path, names, out: Path, report: dict):
         "referenced_windows": refs,
         "note": "被引用的变量删除后，相关控件的绑定会失效（已按设计要求对齐 JSON）",
     })
-    return target
-
-
-def delete_windows_by_name(mcp: Path, names, out: Path, report: dict):
-    """删除指定名字的窗口整行（2026-11-23 设计要求：结构以 JSON 为准）。
-
-    删除窗口时一并删除窗口中的构件。
-    用于快档「MCP 窗口比 JSON 多 → 删掉多余的」。调用方必须先做二次确认。
-    """
-    names = [str(n) for n in (names or []) if str(n)]
-    if not names:
-        return None
-    import pyodbc
-    target = out / "applied_delwin.mcp"
-    if target.exists():
-        target.unlink()
-    shutil.copy2(mcp, target)
-    drv = "DRIVER={Microsoft Access Driver (*.mdb, *.accdb)};DBQ=%s;"
-    cn = pyodbc.connect(drv % str(target), autocommit=True)
-    cur = cn.cursor()
-    cur.execute("SELECT COUNT(*) FROM WndUser")
-    before = cur.fetchone()[0]
-    cur.execute("SELECT COUNT(*) FROM Stgy")
-    stgy_before = cur.fetchone()[0]
-    removed = []
-    for nm in names:
-        cur.execute("DELETE FROM WndUser WHERE strName=?", nm)
-        removed.append(nm)
-    cn.commit()
-    cur.execute("SELECT COUNT(*) FROM WndUser")
-    after = cur.fetchone()[0]
-    cur.execute("SELECT COUNT(*) FROM Stgy")
-    stgy_after = cur.fetchone()[0]
-    cn.close()
-    if after != before - len(removed):
-        raise RuntimeError("删窗口失败：窗口行数 %d → %d（预期减 %d）"
-                           % (before, after, len(removed)))
-    if stgy_after != stgy_before:
-        raise RuntimeError("删窗口失败：策略行数变了（%d → %d）" % (stgy_before, stgy_after))
-    report.setdefault("stages", []).append({"stage": "delete_windows", "windows": removed})
     return target
 
 
@@ -1511,9 +1430,12 @@ KNOWN_NOT_EXPORTED = {
 
 # 同一工程JSON键在不同类型走不同 native 通道（单表别名表达不了）：(类型, 工程JSON键) → 通道键
 MULTI_ALIASES = {
+    ("输入框", "maxSignificantDigits"): "input_digits",
+    ("输入框", "minIntegerDigits"): "input_digits",
     ("标签", "numberFormat"): "label_output",
     ("标签", "naturalDecimal"): "label_output",
     ("标签", "decimals"): "label_output",
+    ("标签", "maxSignificantDigits"): "label_output",
     ("标签", "minIntegerDigits"): "label_output",
     ("标签", "roundHalf"): "label_output",
     ("矩形", "actions"): "click_actions",
@@ -1581,18 +1503,55 @@ def field_coverage(spec: dict) -> dict:
     return {"summary": summary, "unexpected_controls": rows}
 
 
-def _run_export_process(args, **kwargs):
-    """Use file-backed output to avoid waiting for pipe EOF held by inherited Windows handles."""
+def _wait_export_worker(proc, args, timeout, report=None, exit_grace=2):
+    """Only the final post-commit report permits shortening a stuck pwsh exit."""
+    import time
+    deadline = time.monotonic() + timeout
+    while True:
+        remaining = deadline - time.monotonic()
+        if remaining <= 0:
+            proc.kill()
+            proc.wait()
+            raise subprocess.TimeoutExpired(args, timeout)
+        try:
+            proc.wait(timeout=min(.25, remaining) if report else remaining)
+            return False
+        except subprocess.TimeoutExpired:
+            if not report or not report.is_file():
+                continue
+            try:
+                receipt = json.loads(report.read_text(encoding="utf-8-sig"))
+            except (ValueError, OSError):
+                continue  # report writer may still be flushing
+            if not isinstance(receipt, dict) or receipt.get("committed") is not True:
+                continue
+            try:
+                proc.wait(timeout=exit_grace)
+                return False
+            except subprocess.TimeoutExpired:
+                proc.kill()
+                proc.wait()
+                return True
+
+
+def _run_export_process(args, *, report=None, **kwargs):
+    """File-backed output prevents inherited Windows pipe handles blocking EOF."""
     import tempfile
-    kwargs.pop('capture_output',None);kwargs.pop('text',None)
-    encoding=kwargs.pop('encoding','utf-8');errors=kwargs.pop('errors','replace')
-    kwargs.setdefault('timeout',180)
+    kwargs.pop("capture_output", None)
+    kwargs.pop("text", None)
+    encoding = kwargs.pop("encoding", "utf-8")
+    errors = kwargs.pop("errors", "replace")
+    timeout = kwargs.pop("timeout", 180)
     with tempfile.TemporaryFile() as stdout, tempfile.TemporaryFile() as stderr:
-        result=subprocess.run(args,stdout=stdout,stderr=stderr,**kwargs, creationflags=getattr(subprocess, 'CREATE_NO_WINDOW', 0))
-        stdout.seek(0);stderr.seek(0)
-        result.stdout=stdout.read().decode(encoding,errors=errors)
-        result.stderr=stderr.read().decode(encoding,errors=errors)
-        return result
+        with subprocess.Popen(args, stdout=stdout, stderr=stderr, **kwargs,
+                              creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0)) as proc:
+            stalled = _wait_export_worker(proc, args, timeout, report)
+            stdout.seek(0)
+            stderr.seek(0)
+            result = subprocess.CompletedProcess(args, proc.returncode, stdout.read().decode(encoding, errors),
+                                                 stderr.read().decode(encoding, errors))
+            result.exit_stalled = stalled
+            return result
 
 
 def run_native(cmd: str, spec_path: Path, out_dir: Path, export_dir: Path,
@@ -1620,15 +1579,42 @@ def run_native(cmd: str, spec_path: Path, out_dir: Path, export_dir: Path,
     return json.loads(proc.stdout)
 
 
+def verify_apply_receipt(report, mcp, manifest, out):
+    import os
+    try:
+        receipt = json.loads(report.read_text(encoding="utf-8-sig"))
+    except (ValueError, OSError) as exc:
+        raise RuntimeError("未收到完整的 apply 提交报告，停止导出") from exc
+    flags = ("preflight_passed", "committed", "all_unlisted_fields_unchanged",
+             "all_original_rows_preserved", "all_written_values_reread_equal")
+    if (not isinstance(receipt, dict) or not all(receipt.get(flag) is True for flag in flags)
+            or receipt.get("source_written") is not False or receipt.get("in_place") is not False
+            or not os.path.samefile(receipt["input"], mcp) or not os.path.samefile(receipt["target"], out)):
+        raise RuntimeError("apply 提交或回读核验不完整")
+    verify_receipt_hashes(receipt, mcp, manifest, out)
+
+
+def verify_receipt_hashes(receipt, mcp, manifest, out):
+    for key, path in (("input_sha256", mcp), ("manifest_sha256", manifest), ("output_sha256", out)):
+        if sha(path.read_bytes()) != str(receipt.get(key, "")).lower():
+            raise RuntimeError(f"apply 摘要不匹配：{key}")
+
+
 def run_apply(mcp: Path, manifest: Path, out: Path) -> dict:
-    """调 run.ps1 apply 写入文件（内部自动 direct_apply 优先）。"""
-    proc = _run_export_process(["pwsh", "-NoProfile", "-NonInteractive", "-WindowStyle", "Hidden", "-File", str(RUN_PS1), "apply",
-                           "-Project", str(mcp), "-Manifest", str(manifest),
-                           "-Out", str(out), "-Commit"],
-                          capture_output=True, text=True, encoding="utf-8", errors="replace")
-    if proc.returncode != 0:
-        raise RuntimeError(f"apply 失败:\n{proc.stderr[-2000:]}\n{proc.stdout[-1000:]}")
-    return {"stdout": proc.stdout[-2000:], "stderr": proc.stderr[-1000:]}
+    """Require the transaction's own unique receipt even when the process exits normally."""
+    import tempfile
+    with tempfile.TemporaryDirectory() as tmp:
+        report = Path(tmp) / "commit.json"
+        proc = _run_export_process(["pwsh", "-NoProfile", "-NonInteractive", "-WindowStyle", "Hidden",
+                                    "-File", str(RUN_PS1), "apply", "-Project", str(mcp),
+                                    "-Manifest", str(manifest), "-Out", str(out), "-Commit", "-Report", str(report)],
+                                   report=report)
+        if proc.returncode != 0 and not proc.exit_stalled:
+            raise RuntimeError(f"apply 失败:\n{proc.stderr[-2000:]}\n{proc.stdout[-1000:]}")
+        verify_apply_receipt(report, mcp, manifest, out)
+        if proc.exit_stalled:
+            print("apply 已核验提交，pwsh 未正常退出，已终止等待。", file=sys.stderr)
+        return {"stdout": proc.stdout[-2000:], "stderr": proc.stderr[-1000:], "exit_stalled": proc.exit_stalled}
 
 
 def run_inspect(mcp: Path, out: Path) -> Path:

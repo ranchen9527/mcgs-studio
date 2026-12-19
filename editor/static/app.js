@@ -227,7 +227,7 @@
   // 未知对象提示（2026-11-22 设计要求，对齐原厂 `组态错误! "%s"--未知对象 是否创建对象？`）：
   // 输入里引用了未定义变量 → 输入框标红 + 属性区内联红框「未知对象「X」是否添加变量？[是][否]」。
   // 是 → 弹创建变量窗（类型+初值）；否 → 只关提示、不创建。
-  async function openVariableCreate({name="",allowed=scalarVariables,state,reservedName}={}){
+  async function openVariableCreate({name="",allowed=scalarVariables,state,reservedName,lockName=false}={}){
     if(document.querySelector("#reference-variable-dialog"))return null;
     if(!state){
       const openId=openedProjectId;
@@ -246,9 +246,17 @@
     dialog.innerHTML=`<form>
       <header class="dialog-head"><h2 id="reference-variable-title">新建变量</h2></header>
       <div class="dialog-body">
-        <label class="field"><span>名称</span><input name="name" required value="${esc(name)}" autocomplete="off"></label>
-        <label class="field"><span>类型</span><select name="type">${allowed.map(type=>`<option>${esc(type)}</option>`).join("")}</select></label>
-        <label class="field"><span>初值</span><input name="initial"></label>
+        <div class="variable-name-row">
+          <label class="field"><span>变量名称</span><input type="text" name="name" required value="${esc(name)}" autocomplete="off" ${lockName?"readonly":""}></label>
+          <label class="config-choice"><input type="checkbox" name="hold">掉电保持</label>
+        </div>
+        <div class="field"><span id="reference-type-title">变量类型</span>
+          <div class="type-choices" role="radiogroup" aria-labelledby="reference-type-title">
+            ${allowed.map((type,i)=>`<label class="type-choice"><input type="radio" name="type" value="${esc(type)}" ${i===0?"checked":""}><span>${esc(type)}</span></label>`).join("")}
+          </div>
+        </div>
+        <label class="field"><span>初值</span><input type="text" name="initial" value="0"></label>
+        <label class="field"><span>注释</span><input type="text" name="note" autocomplete="off"></label>
         <p class="insp-inline-err" role="alert" hidden></p>
       </div>
       <footer class="dialog-foot"><button class="button" type="button">取消</button><button class="button primary" type="submit">创建</button></footer>
@@ -259,8 +267,11 @@
     const cancel=dialog.querySelector("button[type=button]"), submit=dialog.querySelector("button[type=submit]");
     const showError=message=>{error.textContent=message;error.hidden=!message;};
     let result=null;
-    const updateType=()=>{fields.initial.closest(".field").hidden=fields.type.value==="组对象";};
-    fields.type.onchange=updateType;
+    const updateType=()=>{
+      const group=fields.type.value==="组对象";
+      fields.initial.disabled=fields.hold.disabled=group;
+    };
+    form.querySelectorAll('[name="type"]').forEach(el=>el.onchange=updateType);
     updateType();
     cancel.onclick=()=>dialog.close();
     dialog.oncancel=e=>{if(submit.disabled)e.preventDefault();};
@@ -274,7 +285,12 @@
       showError("");
       try{
         const raw=fields.initial.value;
-        const response=await api("/api/patch",{op:"add_variables",variables:[{name:value,type,init:type==="字符串"?raw:raw.trim()||"0"}],
+        const variable={name:value,type,note:fields.note.value};
+        if(type!=="组对象"){
+          variable.init=type==="字符串"?raw:raw.trim()||"0";
+          variable.power_hold=fields.hold.checked;
+        }
+        const response=await api("/api/patch",{op:"add_variables",variables:[variable],
           expect_revision:state.revision,expect_open_id:state.openId});
         if(!response.ok)throw new Error(response.error||"创建变量失败");
         if(state.openId===openedProjectId)revision=response.revision;
@@ -375,7 +391,7 @@
   }
   // 检查结果浮层（复用一个全局容器，避免多处 DOM）
   // 2026-11-22 设计要求：一次检查当前构件「所有」变量引用（变量操作/安全属性/可见度/绑定等），
-  // 不是每个输入框一个按钮；创建变量可选类型（整数/浮点/字符串）+ 初值。
+  // 不是每个输入框一个按钮；按引用位置限制新建变量的类型。
   function bindingTypes(control,field){
     const bitMode=["bit","位","位显示","1",1];
     const bitDisplay=bitMode.includes(control.display_mode??control.bit_display);
@@ -415,38 +431,19 @@
     });
     return out;
   }
-  function vcCreateRowHtml(name, idx, allowed=scalarVariables) {
+  function vcCreateRowHtml(name, allowed=scalarVariables) {
     if(!allowed.length)return `<div class="vc-row vc-bad">${esc(name)} 的引用位置需要不同类型，请先修正引用。</div>`;
     return `<div class="vc-create-row" data-vcname="${esc(name)}">
       <span class="vc-name">${esc(name)}</span>
-      <select class="vc-type" data-vcfor="${idx}">
-        ${allowed.map(type=>`<option>${esc(type)}</option>`).join("")}
-      </select>
-      <input class="vc-init" data-vcfor="${idx}" value="0" placeholder="初值" style="width:66px">
-      <button type="button" class="vc-create" data-vcname="${esc(name)}" data-vcfor="${idx}">创建</button>
+      <button type="button" class="vc-create" data-allowed="${esc(allowed.join(","))}">新建变量</button>
     </div>`;
   }
   function bindCreateRows(box) {
-    box.querySelectorAll(".vc-create").forEach(b => b.onclick = async () => {
-      const idx = b.dataset.vcfor;
-      const name = b.dataset.vcname;
-      const type=box.querySelector(`.vc-type[data-vcfor="${idx}"]`).value;
-      const initial=box.querySelector(`.vc-init[data-vcfor="${idx}"]`).value;
-      const openId=openedProjectId;
-      if(!await flushPatches()||openId!==openedProjectId)return;
-      b.disabled=true;
-      try{
-        const result=await api("/api/patch",{op:"add_variables",variables:[{name,type,init:type==="字符串"?initial:initial.trim()||"0"}],
-          expect_revision:revision,expect_open_id:openId});
-        if(!result.ok)throw new Error(result.error);
-        if(openId!==openedProjectId)return;
-        revision=result.revision;
-        await refresh(true);
-        toast("已创建变量 "+name);
-        const row=b.closest(".vc-create-row");
-        row.textContent="已创建 "+name;
-      }catch(err){toast(err.message,true);}
-      finally{b.disabled=false;}
+    box.querySelectorAll(".vc-create").forEach(button=>button.onclick=async()=>{
+      const row=button.closest(".vc-create-row");
+      const name=row.dataset.vcname;
+      const created=await openVariableCreate({name,allowed:button.dataset.allowed.split(","),lockName:true});
+      if(created) row.textContent="已创建 "+created.name;
     });
   }
   function openVarCheckPop(anchorEl, html) {
@@ -554,10 +551,10 @@
       }
       if (badN) html += `<div class="vc-row vc-bad">【填写不合法】${badN} 项</div>` + badBlocks.join("");
       if (missList.length) {
-        html += `<div class="vc-row vc-bad">未定义变量（选类型+初值后创建）：</div>`;
-        missList.forEach((n, i) => {
+        html += `<div class="vc-row vc-bad">未定义变量：</div>`;
+        missList.forEach(n => {
           const m = missMap.get(n);
-          html += vcCreateRowHtml(n,i,m.allowed);
+          html += vcCreateRowHtml(n,m.allowed);
           html += `<div class="vc-row vc-dim">引用位置：${esc([...m.ctls].join("、"))} → ${esc([...m.places].filter(Boolean).join("；") || "变量字段")}</div>`;
         });
       }
@@ -580,9 +577,9 @@
       bad.forEach(x => { html += `<div class="vc-row vc-bad">${esc(x.label)} = ${esc(x.value)}　→　${esc(x.reason)}</div>`; });
     }
     if (all.length && missing.length) {
-      html += `<div class="vc-row vc-bad">未定义（选类型+初值后创建）：</div>`;
-      missing.forEach((n, i) => {
-        html += vcCreateRowHtml(n,i,choices.get(n));
+      html += `<div class="vc-row vc-bad">未定义：</div>`;
+      missing.forEach(n => {
+        html += vcCreateRowHtml(n,choices.get(n));
         html += `<div class="vc-row vc-dim">引用位置：${esc(places.get(n).join("、"))}</div>`;
       });
     } else if (all.length) {
@@ -751,19 +748,79 @@
       $("#wl-return").hidden = true;
     }
   }
+  window.name="mcgs-"+location.port;
+  function slotNotice(message, projects, full=false){
+    const dialog=document.createElement("dialog");
+    dialog.className="slot-notice";
+    const text=document.createElement("p");
+    text.textContent=message;
+    dialog.append(text);
+    for(const [port,path] of Object.entries(projects)){
+      const link=document.createElement("a");
+      link.href="http://127.0.0.1:"+Number(port)+"/";
+      link.target="mcgs-"+port;
+      const local=full && port===location.port;
+      link.textContent=(local?"保存并关闭 ":"前往 ")+port+"　"+path;
+      link.onclick=event=>{
+        dialog.close();
+        if(local){
+          event.preventDefault();
+          $("#btn-close-project").click();
+        }
+      };
+      dialog.append(link);
+    }
+    const cancel=document.createElement("button");
+    cancel.textContent="返回";
+    cancel.onclick=()=>dialog.close();
+    dialog.append(cancel);
+    dialog.onclose=()=>dialog.remove();
+    document.body.append(dialog);
+    dialog.showModal();
+  }
+
+  async function requestProject(endpoint, data){
+    const id=data.expect_open_id===undefined ? openedProjectId??null : data.expect_open_id;
+    let confirmed;
+    for(;;){
+      const route=await api("/api/project/route",{endpoint,data,expect_open_id:id,confirm:confirmed});
+      if(route.blocked){
+        slotNotice(route.blocked,route.projects,route.full);
+        return null;
+      }
+      if(route.offer){
+        const message=route.offer===8889 ? "8888 已占用，是否启用备用端口 8889 打开工程？"
+          : location.port+" 已占用，是否使用空闲端口 "+route.offer+" 打开工程？";
+        if(!confirm(message)) return null;
+        confirmed=route.offer;
+        continue;
+      }
+      const r=route.local ? await api("/api/"+endpoint,{...data,expect_open_id:id}) : route;
+      if(r.confirm_mcp_import){
+        const choice=await confirmMcpImport(r.existing);
+        if(!choice) return null;
+        data={path:r.path,mcp_import:choice,import_token:r.import_token};
+        continue;
+      }
+      if(r.opened_port){
+        const port=r.opened_port;
+        const page=window.open("http://127.0.0.1:"+Number(port)+"/","mcgs-"+port);
+        if(!page) slotNotice("工程已打开，请前往对应端口。",{[port]:r.spec||r.name});
+      }
+      return r;
+    }
+  }
+
   function bindWelcome(){
     const $w=(s)=>document.querySelector(s);
     const openExisting = async ()=>{
       if (!await flushPatches()) return;
       toast("请在系统窗口中选择工程 JSON 或 MCP 文件…");
       try{
-        let r=await api("/api/pick_json",{});
-        if(r.confirm_mcp_import){
-          const choice=await confirmMcpImport(r.existing);
-          if(!choice) return;
-          r=await api("/api/project/open",{path:r.path,mcp_import:choice,import_token:r.import_token});
-        }
-        if(r.cancelled) return;
+        const picked=await api("/api/pick_json",{select_only:true});
+        if(picked.cancelled) return;
+        const r=await requestProject("project/open",{path:picked.path,picker:true});
+        if(!r || r.opened_port) return;
         if(!r.ok){
           if(String(r.error||"").includes("cancelled")){ toast("已取消"); return; }
           throw new Error(r.error||"未选择文件");
@@ -851,10 +908,15 @@
       setPending(true);
       try{
         if (!await flushPatches()) { setPending(false); return; }
-        const r=await api("/api/project/create",{
+        const r=await requestProject("project/create",{
           parent:folder.value, name:name.value.trim(), expect_open_id:back.hidden ? null : createFromOpenId,
           resolution:$w("#wl-resolution").value.split(",").map(Number),
         });
+        if(!r || r.opened_port){
+          setPending(false);
+          if(r?.opened_port) cancel.click();
+          return;
+        }
         const check=r.builtin_vars_check;
         toast("已创建项目："+r.name
           + (check ? (check.ok ? "（初始变量核对通过）" : "（初始变量不一致，请检查）") : ""));
@@ -897,8 +959,8 @@
       if(button.dataset.remove){ await clearRecords({path:button.dataset.remove}); return; }
       try{
         if (!await flushPatches()) return;
-        await api("/api/project/open",{path:button.dataset.open});
-        location.reload();
+        const result=await requestProject("project/open",{path:button.dataset.open});
+        if(result && !result.opened_port) location.reload();
       }catch(e){ toast(e.message,true); }
     };
     api("/api/projects").then(r=>renderRecent(r.list||[])).catch(e=>toast(e.message,true));
@@ -1429,7 +1491,7 @@ async function loadAssets(){
     let body = errs.length || missing.length ? checkRows("error", errs) : checkRows("normal", ["工程检查通过"]);
     if (missing.length) {
       body += `<div class="eg-group"><div class="eg-title">${checkRows("error", [`有 ${missing.length} 个变量未定义，可在下方创建`])}</div><div class="eg-body">`
-        + missing.map((x, i) => vcCreateRowHtml(x.name,i,x.allowed_types??scalarVariables)
+        + missing.map(x => vcCreateRowHtml(x.name,x.allowed_types??scalarVariables)
           + `<div class="hint" style="padding-left:8px">${esc((x.places || []).slice(0, 3).join("；"))}</div>`).join("")
         + `</div></div>`;
     }
@@ -1576,7 +1638,6 @@ async function loadAssets(){
   // 新增构件若带文本必须登记到 here，否则画布不套宋体、新建不默认加粗。
   const TEXT_KINDS=["标签","标准按钮","输入框","动画按钮","动画显示","组合框","百分比填充","报警条"];
   // 2026-11-24 设计要求：报警浏览/存盘浏览进构件库、**正常可点（不再灰色禁用）**，二者只需位置与尺寸。
-  // 原"存盘浏览列定义自引用控件名、改名会破坏"的限制保留在导出侧（新建用自动名，不改名即安全）。
   const paletteIcon=id=>`<svg class="tool-icon" aria-hidden="true"><use href="#${id}"></use></svg>`;
   function renderPalette(){
     $("#palette").innerHTML =
@@ -2372,7 +2433,10 @@ async function loadAssets(){
     </div>`);
   }
   function numField(label,key,val,step=1){ return field(label,`<input type="number" data-prop="${key}" value="${val??''}" step="${step}">`); }
-  function textField(label,key,val){ return field(label,`<input type="text" data-prop="${key}" value="${esc(isEmpty(val)?"":val)}">`); }
+  function textField(preview,key,val){
+    const input=`<input id="inspector-text" type="text" data-prop="${key}" value="${esc(isEmpty(val)?"":val)}">`;
+    return preview ? `<div class="field preview-content"><label for="inspector-text">预览文本</label>${input}</div>` : field("内容",input);
+  }
   function selField(label,key,val,opts){ return field(label,`<select data-prop="${key}">${opts.map((o,i)=>`<option value="${i}" ${+val===i?"selected":""}>${o}</option>`).join("")}</select>`); }
   function actionHtml(text){
     const lines=String(text||"").split(/[；\n]+/).map(x=>x.trim()).filter(x=>x && !isEmpty(x));
@@ -2583,6 +2647,28 @@ async function loadAssets(){
       return;
     }
     body.innerHTML=renderControlProperties(c, tab);
+    if(tab==="base"){
+      body.insertAdjacentHTML("afterbegin", `<div class="field"><label for="control-name">构件名称</label><input id="control-name" type="text" value="${esc(c.name)}" ${c.locked?"disabled":""}></div>`);
+      const input=body.querySelector("#control-name");
+      input.onkeydown=e=>{ if(e.key==="Enter" && !e.isComposing) input.blur(); };
+      input.onchange=async()=>{
+        const value=input.value.trim(), window=curWin, openId=openedProjectId;
+        if(!value || value===c.name){ input.value=c.name; return; }
+        if(curWindowObj().controls.some(item=>item.name===value)){
+          input.value=c.name;
+          toast("同一窗口内构件名称不能重复",true);
+          return;
+        }
+        if(!await flushPatches() || openId!==openedProjectId) return;
+        if(!await commit({op:"set",window,control:c.name,path:"name",value},true)){
+          input.value=c.name;
+          return;
+        }
+        if(openId!==openedProjectId || window!==curWin || (selected && selected!==c.name)) return;
+        setSelection([value]);
+        renderInspector(); renderCanvas(); renderTree(); renderState();
+      };
+    }
     bindInspector(c);
     if(tab==="func") bindFuncTab(c);
     moveDelToFooter();
@@ -2890,7 +2976,7 @@ async function loadAssets(){
       h+=`<div class="group"><div class="g-title">基础属性${n>0?` <span class="st-tag">当前编辑 S${editState}</span>`:""}</div>`;
       if(M.text){
         const preview=c.kind==="输入框" || (c.kind==="标签" && outOf(c).on);
-        h+=textField(preview ? "预览文本" : "内容","text",st.text);
+        h+=textField(preview,"text",st.text);
         if(preview) h+='<div class="hint" data-preview-hint hidden>请按变量用途填写字符串预览样值</div>';
       }
       if(M.font) h+=`<div class="row">
@@ -3309,9 +3395,22 @@ async function loadAssets(){
   }
 
   // ---- v2 功能字段取值（兼容旧扁平写法）----
+  function floatFormatFields(c,on,disAttr){
+    const natural=c.naturalDecimal??true;
+    let h="";
+    h+=`<label class="radio"><input type="checkbox" data-prop="naturalDecimal" ${natural?"checked":""} ${disAttr(on)}>自然小数</label>`;
+    if(natural){
+      h+=`<div class="row" style="gap:6px;align-items:center"><span class="mini-lab">最大有效位数</span><input type="number" data-prop="maxSignificantDigits" value="${c.maxSignificantDigits??0}" min="0" max="16" step="1" ${disAttr(on)} title="0 为自动，1–16 为指定的有效位数" style="flex:0 0 76px"></div>`;
+    }else{
+      h+=`<div class="row" style="gap:6px;align-items:center"><span class="mini-lab">最小整数位数</span><input type="number" data-prop="minIntegerDigits" value="${c.minIntegerDigits??1}" min="1" max="16" step="1" ${disAttr(on)} style="flex:0 0 76px"></div>`;
+    }
+    h+=`<div class="row" style="gap:6px;align-items:center"><span class="mini-lab">固定小数位数</span><input type="number" data-prop="decimals" value="${natural?-1:(c.decimals??2)}" min="${natural?-1:0}" max="6" step="1" ${disAttr(on&&!natural)} style="flex:0 0 76px"></div>`;
+    h+=`<label class="radio"><input type="checkbox" data-prop="roundHalf" ${(!natural&&(c.roundHalf??true))?"checked":""} ${disAttr(on&&!natural)}>四舍五入</label>`;
+    return h;
+  }
   function ensureLabelNumericDefaults(c, write=(key,value)=>setProp(curWin,c.name,key,value)){
     if(!c || c.kind!=="标签") return;
-    const defaults={numberFormat:3,naturalDecimal:true,minIntegerDigits:1};
+    const defaults={numberFormat:3,naturalDecimal:true,minIntegerDigits:1,maxSignificantDigits:0,decimals:2};
     for(const [key,value] of Object.entries(defaults)){
       if(c[key]==null) write(key,value);
     }
@@ -3488,16 +3587,14 @@ async function loadAssets(){
           `<input class="mini-in" data-prop="onText" value="${esc(_o.onText)}" placeholder="开" ${disAttr(on)}></div></div>`;
       }
       if(otype === "number"){
-        const format=+(c.numberFormat??3),natural=c.naturalDecimal??true;
+        const format=+(c.numberFormat??3);
         h+=`<div class="field wide vtop label-output-choice ${on?"":"dis"}"><label>数据格式</label><div class="vstack label-number-format">`;
         h+=`<div class="choice-row label-numeric-kind">${[[0,"整数"],[3,"浮点数"]].map(([v,label])=>`<label class="radio"><input type="radio" name="label-numeric-kind" data-prop="numberFormat" value="${v}" ${(v===3?format===3:format!==3)?"checked":""} ${disAttr(on)}>${label}</label>`).join("")}</div>`;
         if(format!==3){
           h+=`<div class="choice-row label-integer-radix">${[[0,"十进制"],[1,"十六进制"],[2,"二进制"]].map(([v,label])=>`<label class="radio"><input type="radio" name="label-number-format" data-prop="numberFormat" value="${v}" ${v===format?"checked":""} ${disAttr(on)}>${label}</label>`).join("")}</div>`;
         }
         if(format===3){
-          h+=`<label class="radio"><input type="checkbox" data-prop="naturalDecimal" ${natural?"checked":""} ${disAttr(on)}>自然小数</label>`;
-          h+=`<label class="radio"><input type="checkbox" data-prop="roundHalf" ${(!natural&&(c.roundHalf??true))?"checked":""} ${disAttr(on&&!natural)}>四舍五入</label>`;
-          h+=`<div class="row" style="gap:6px;align-items:center"><span class="mini-lab">固定小数位</span><input type="number" data-prop="decimals" value="${c.decimals??2}" min="0" max="6" step="1" ${disAttr(on&&!natural)} style="flex:0 0 76px"></div>`;
+          h+=floatFormatFields(c,on,disAttr);
         }
         h+=`</div></div>`;
       }
@@ -3538,15 +3635,12 @@ async function loadAssets(){
         h += `<div class="field wide"><label>最小值</label><div class="row"><input type="number" data-prop="minValue" value="${c.minValue ?? -10000000}" step="any"></div></div>`;
         h += `<div class="field wide"><label>最大值</label><div class="row"><input type="number" data-prop="maxValue" value="${c.maxValue ?? 10000000}" step="any"></div></div>`;
       }
-      h += `<div class="field wide vtop"><label>数据格式</label><div class="vstack">`;
+      h += `<div class="field wide vtop label-output-choice"><label>数据格式</label><div class="vstack label-number-format">`;
       if (isStr) {
         h += `<span class="fmt-static">字符串（无格式参数）</span>`;
       } else if (isFloat) {
         h += `<label class="radio"><input type="radio" name="numfmt" checked disabled>浮点数</label>`;
-        h += `<label class="radio"><input type="checkbox" data-prop="naturalDecimal" ${c.naturalDecimal ? "checked" : ""}>自然小数</label>`;
-        h += `<label class="radio"><input type="checkbox" data-prop="roundHalf" ${c.naturalDecimal ? "disabled" : ""} ${c.roundHalf ? "checked" : ""}>四舍五入</label>`;
-        h += `<div class="row" style="gap:6px;align-items:center"><span class="mini-lab">固定小数位</span>` +
-          `<input type="number" data-prop="decimals" value="${c.decimals ?? 0}" min="0" max="6" ${c.naturalDecimal ? "disabled" : ""} style="flex:0 0 76px"></div>`;
+        h += floatFormatFields(c,true,disAttr);
       } else {
         h += `<label class="radio"><input type="radio" name="numfmt" value="0" ${nf === 0 ? "checked" : ""} data-prop="numberFormat">十进制</label>`;
         h += `<label class="radio"><input type="radio" name="numfmt" value="1" ${nf === 1 ? "checked" : ""} data-prop="numberFormat">十六进制</label>`;
@@ -3875,7 +3969,10 @@ async function loadAssets(){
     if (!afterNatural && (before.roundHalf ?? true) !== (after.roundHalf ?? true)) {
       fields.push((after.roundHalf ?? true) ? "启用四舍五入" : "关闭四舍五入");
     }
-    if ((before.minIntegerDigits || 1) !== (after.minIntegerDigits || 1)) fields.push("最小整数位修改");
+    if (afterNatural && (before.maxSignificantDigits ?? 0) !== (after.maxSignificantDigits ?? 0)) {
+      fields.push(`最大有效位数 ${before.maxSignificantDigits ?? 0} → ${after.maxSignificantDigits ?? 0}`);
+    }
+    if ((before.minIntegerDigits || 1) !== (after.minIntegerDigits || 1)) fields.push(`最小整数位数 ${before.minIntegerDigits??1} → ${after.minIntegerDigits??1}`);
     return fields.length ? `显示输出 · ${fields.join("、")}` : "显示输出修改";
   }
 
@@ -3939,6 +4036,26 @@ async function loadAssets(){
     </section>`;
   }
 
+  function showPendingExport(openId){
+    const mask=document.createElement("div");
+    mask.className="modal-mask";
+    mask.innerHTML=`<div class="modal-box mcp-sync-modal" role="dialog" aria-modal="true" aria-labelledby="pending-export-title">
+      <div class="mb-title" id="pending-export-title">工程内容不一致</div>
+      <div class="mb-body">当前 JSON 有尚未导出至 MCP 的修改。编辑内容已保存，可先查看差异或稍后处理。</div>
+      <div class="mb-actions"><button data-preview>查看差异</button><button class="mb-cancel">稍后处理</button>
+      <button class="primary">增量导出</button></div></div>`;
+    const close=()=>mask.remove();
+    mask.querySelector(".mb-cancel").onclick=close;
+    for(const button of mask.querySelectorAll("[data-preview],.primary")){
+      button.onclick=()=>{
+        close();
+        if(openedProjectId===openId) openExportDialog({previewOnly:button.hasAttribute("data-preview"),incrementalOnly:true});
+      };
+    }
+    document.body.appendChild(mask);
+    mask.querySelector(".mb-cancel").focus();
+  }
+
   async function openMcpSyncDialog(openId, {automatic=false}={}) {
     try {
       const response = await api("/api/check_mcp", {bulk:true, automatic, expect_open_id:openId});
@@ -3959,6 +4076,10 @@ async function loadAssets(){
         (!mcpWindows.includes(item.window) || extraWindows.includes(item.window)));
       const onlyPending = automatic && response.mcp_pending && !rows.length &&
         !extraWindows.length && !extraControls.length && !response.unknown_source && !compareError;
+      if(onlyPending && !noMcp && response.json_pending){
+        showPendingExport(openId);
+        return;
+      }
       const unsupported = onlyPending ? [] : unsupportedControlRows(project.windows);
       const windows = bulkSyncSection("windows", "用户窗口", rows.filter(row => row.path[0] !== "variable"),
         [...extraWindows.map(name => `窗口 / ${name}`), ...extraControls.map(controlPath)], unsupported);
@@ -3982,18 +4103,26 @@ async function loadAssets(){
         <div class="mb-title">${title}</div>
         <div class="mb-body mcp-sync-list">${intro}${notice}${windows}${variables}</div>
         <div class="mb-actions"><button class="mb-cancel">关闭</button>
-        <button class="mb-ok primary" ${canImport ? "" : "hidden"} disabled>同步到 JSON</button></div></div>`;
+        <span class="sync-selection-warning" role="alert" hidden>请先勾选要同步的内容</span>
+        <button class="mb-ok primary" ${canImport ? "" : "hidden"}>同步到 JSON</button></div></div>`;
       document.body.appendChild(mask);
       const close = () => mask.remove();
       const list = mask.querySelector(".mcp-sync-list");
       const selections = () => [...list.querySelectorAll("[data-sync-section]:checked")].map(item => item.dataset.syncSection);
       const button = mask.querySelector(".mb-ok");
-      list.addEventListener("change", () => { button.disabled = !selections().length; });
+      const hint=mask.querySelector(".sync-selection-warning");
+      list.addEventListener("change", () => { hint.hidden=true; });
       mask.querySelector(".mb-cancel").onclick = close;
       button.onclick = async () => {
+        const sections=selections();
+        if(!sections.length){
+          hint.hidden=false;
+          list.querySelector("[data-sync-section]")?.focus();
+          return;
+        }
         button.disabled = true;
-        if (await importMcpSections({...response.sync,openId}, selections())) close();
-        else button.disabled = !selections().length;
+        if (await importMcpSections({...response.sync,openId}, sections)) close();
+        else button.disabled = false;
       };
     } catch (error) {
       if (project) toast(error.message, true);
@@ -4088,6 +4217,8 @@ async function loadAssets(){
       Object.keys(patch).forEach(k=>write(k,patch[k]));
     };
     $$("[data-prop]").forEach(el=>{
+      const digitDefault=["标签","输入框"].includes(cc()?.kind)
+        ? ({maxSignificantDigits:0,minIntegerDigits:1,decimals:2})[el.dataset.prop] : null;
       const handler=()=>{
       const path=el.dataset.prop;
       // 输入框"变量"是填入式（2026-11-21 设计要求）：按名查变量表联动数据格式（浮点→浮点格式，整数→进制），
@@ -4099,7 +4230,15 @@ async function loadAssets(){
         const v=(project.variables||[]).find(x=>x.name===nm);
         const k=varKindOf(v);
         const cf=+((cc().numberFormat)??0);
-        if(k===2 && cf!==3) write("numberFormat",3);
+        if(k===2 && cf!==3){
+          write("numberFormat",3);
+          if(cc().maxSignificantDigits==null && cc().minIntegerDigits==null){
+            write("naturalDecimal",true);
+            write("maxSignificantDigits",0);
+            write("minIntegerDigits",1);
+            write("decimals",2);
+          }
+        }
         if(k!==2 && cf===3) write("numberFormat",0);
         renderCanvas(); render();
         return;
@@ -4125,6 +4264,11 @@ async function loadAssets(){
       let v=el.type==="checkbox"?el.checked:el.value;
       if(path==="alarmObject")v=v.trim();
       if(el.type==="number") v=+v;
+      if(digitDefault!=null && el.value==="") return;
+      if(digitDefault!=null && !el.validity.valid){
+        el.reportValidity();
+        return;
+      }
       // radio/select 里这些 path 是数值语义，必须转 int（否则工程JSON存成字符串，渲染严格比较失效）
       if(["align","valign","borderType","visibility.mode","numberFormat","decimals","minIntegerDigits","enabledWhen","disabledStyle"].includes(path)) v=+v;
       if(["text","color","fill","fontSize","fontFamily","bold","align","valign","border"].includes(path)){
@@ -4155,11 +4299,20 @@ async function loadAssets(){
         const _o = outOf(cc());
         refreshOutputTypeHint(el, _o.type);
       }
-      if(path==="naturalDecimal" && !v) write("roundHalf",true);
+      if(path==="numberFormat" && cc().kind==="标签" && (cc().minIntegerDigits??1)>(v===1?8:v===2?32:16)){
+        write("minIntegerDigits",1);
+      }
+      if(path==="naturalDecimal" && !v) {
+        if(["标签","输入框"].includes(cc().kind)) write("maxSignificantDigits",0);
+        write("roundHalf",true);
+      }
       if(path==="naturalDecimal"||path==="numberFormat") render();   // 输入框格式联动（自然小数→固定位数可编辑）
       };
       // change 一定会触发（失焦/回车）；文本与数字再加 input 实时生效（commit 内部 250ms 防抖）
       el.onchange = handler;
+      if(digitDefault!=null){
+        el.onblur=()=>{ if(!el.validity.valid || el.value==="") el.value=cc()?.[el.dataset.prop]??digitDefault; };
+      }
       if(el.tagName==="INPUT" && (el.type==="text" || el.type==="number") && !["inputVar","alarmObject"].includes(el.dataset.prop)){   // inputVar 只在 change 联动（避免逐字符重建成失焦）
         el.oninput = ()=>{ if(!el.dataset.composing) handler(); };
         el.oncompositionstart = ()=>{ el.dataset.composing="1"; };
@@ -4491,7 +4644,7 @@ async function loadAssets(){
   // ---------- 操作 ----------
   // Generated from assets/defaults/editor_defaults.json; do not edit this block manually.
   // BEGIN GENERATED EDITOR DEFAULTS
-  const DEFAULT_PARAMS = {"位图":{"rect":[20,20,100,60],"image":"@sys:位图_新建默认图片.png"},"动画按钮":{"rect":[233,283,100,60],"fill":null,"fontSize":14,"fontFamily":"宋体","bold":true,"text":"OFF","states":[{"text":"OFF","image":"@sys:动画按钮_默认图片.png","fill":null,"fontFamily":"宋体","bold":true},{"text":"ON","image":"@sys:动画按钮_默认图片_1.png","fill":null,"fontFamily":"宋体","bold":true}]},"动画显示":{"rect":[402,283,60,60],"fill":null,"fontSize":14,"fontFamily":"宋体","bold":true,"states":[{"text":"","image":"@sys:动画显示_默认图片.png","fill":null,"fontFamily":"宋体","bold":true},{"text":"","image":"@sys:动画显示_默认图片_1.png","fill":null,"fontFamily":"宋体","bold":true}]},"圆角矩形":{"rect":[233,32,100,60],"fill":null,"border":[0,0,0],"borderWidth":2,"radius":[10,10]},"存盘浏览":{"rect":[0,0,397,217]},"报警条":{"rect":[0,0,252,60],"fill":null,"border":null,"alarmObject":"","fontSize":14,"fontFamily":"宋体","bold":true},"报警浏览":{"rect":[0,0,397,217]},"标准按钮":{"rect":[84,281,100,60],"fill":null,"border":null,"borderWidth":1,"fontSize":14,"fontFamily":"宋体","bold":true,"text":"抬起","image":"@sys:标准按钮_默认图片.png","down":{"text":"按下","image":null,"fontFamily":"宋体","bold":true},"sameProps":false,"sameImage":false,"pressScript":"","releaseScript":"","up":{"fontFamily":"宋体","bold":true}},"标签":{"rect":[84,160,100,60],"fill":[255,255,255],"border":[0,0,0],"borderWidth":2,"fontSize":14,"fontFamily":"宋体","bold":true,"numberFormat":3,"naturalDecimal":true,"minIntegerDigits":1},"椭圆":{"rect":[382,32,100,60],"fill":null,"border":[0,0,0],"borderWidth":2},"百分比填充":{"rect":[554,157,100,60],"fill":[128,128,128],"bg":[255,255,255],"color":[0,0,0],"fontSize":14,"borderType":2,"bold":true,"fontFamily":"宋体"},"直线":{"rect":[531,57,144,0],"fill":null,"border":[0,0,0],"borderWidth":2},"矩形":{"rect":[84,32,100,60],"fill":null,"border":[0,0,0],"borderWidth":2},"组合框":{"rect":[524,291,160,157],"fill":null,"border":null,"borderWidth":1,"bold":true,"fontSize":14,"rowHeight":35,"textColor":[0,0,0],"oddBg":[255,255,255],"evenBg":[255,255,255],"comboImages":null,"fontFamily":"宋体"},"输入框":{"rect":[382,159,100,60],"fill":[255,255,255],"borderWidth":1,"fontSize":14,"borderType":2,"align":1,"valign":1,"text":"","fontFamily":"宋体","bold":true,"minValue":-10000000,"maxValue":10000000,"numberFormat":0,"decimals":0,"naturalDecimal":false,"roundHalf":true,"enabledExpression":"","enabledWhen":0,"disabledStyle":0}};
+  const DEFAULT_PARAMS = {"位图":{"rect":[20,20,100,60],"image":"@sys:位图_新建默认图片.png"},"动画按钮":{"rect":[233,283,100,60],"fill":null,"fontSize":14,"fontFamily":"宋体","bold":true,"text":"OFF","states":[{"text":"OFF","image":"@sys:动画按钮_默认图片.png","fill":null,"fontFamily":"宋体","bold":true},{"text":"ON","image":"@sys:动画按钮_默认图片_1.png","fill":null,"fontFamily":"宋体","bold":true}]},"动画显示":{"rect":[402,283,60,60],"fill":null,"fontSize":14,"fontFamily":"宋体","bold":true,"states":[{"text":"","image":"@sys:动画显示_默认图片.png","fill":null,"fontFamily":"宋体","bold":true},{"text":"","image":"@sys:动画显示_默认图片_1.png","fill":null,"fontFamily":"宋体","bold":true}]},"圆角矩形":{"rect":[233,32,100,60],"fill":null,"border":[0,0,0],"borderWidth":2,"radius":[10,10]},"存盘浏览":{"rect":[0,0,397,217]},"报警条":{"rect":[0,0,252,60],"fill":null,"border":null,"alarmObject":"","fontSize":14,"fontFamily":"宋体","bold":true},"报警浏览":{"rect":[0,0,397,217]},"标准按钮":{"rect":[84,281,100,60],"fill":null,"border":null,"borderWidth":1,"fontSize":14,"fontFamily":"宋体","bold":true,"text":"抬起","image":"@sys:标准按钮_默认图片.png","down":{"text":"按下","image":null,"fontFamily":"宋体","bold":true},"sameProps":false,"sameImage":false,"pressScript":"","releaseScript":"","up":{"fontFamily":"宋体","bold":true}},"标签":{"rect":[84,160,100,60],"fill":[255,255,255],"border":[0,0,0],"borderWidth":2,"fontSize":14,"fontFamily":"宋体","bold":true,"numberFormat":3,"naturalDecimal":true,"minIntegerDigits":1,"maxSignificantDigits":0,"decimals":2},"椭圆":{"rect":[382,32,100,60],"fill":null,"border":[0,0,0],"borderWidth":2},"百分比填充":{"rect":[554,157,100,60],"fill":[128,128,128],"bg":[255,255,255],"color":[0,0,0],"fontSize":14,"borderType":2,"bold":true,"fontFamily":"宋体"},"直线":{"rect":[531,57,144,0],"fill":null,"border":[0,0,0],"borderWidth":2},"矩形":{"rect":[84,32,100,60],"fill":null,"border":[0,0,0],"borderWidth":2},"组合框":{"rect":[524,291,160,157],"fill":null,"border":null,"borderWidth":1,"bold":true,"fontSize":14,"rowHeight":35,"textColor":[0,0,0],"oddBg":[255,255,255],"evenBg":[255,255,255],"comboImages":null,"fontFamily":"宋体"},"输入框":{"rect":[382,159,100,60],"fill":[255,255,255],"borderWidth":1,"fontSize":14,"borderType":2,"align":1,"valign":1,"text":"","fontFamily":"宋体","bold":true,"minValue":-10000000,"maxValue":10000000,"numberFormat":0,"decimals":2,"naturalDecimal":true,"maxSignificantDigits":0,"minIntegerDigits":1,"roundHalf":true,"enabledExpression":"","enabledWhen":0,"disabledStyle":0}};
   // END GENERATED EDITOR DEFAULTS
   // Prefer a 24-pixel diagonal cascade; wrap within the window and avoid occupied origins.
   function creationRect(size,bounds,controls,origin){
@@ -4906,6 +5059,7 @@ async function loadAssets(){
     },300);
   }
   function emPollStop(){ clearInterval(emProgTimer); emProgTimer=null; }
+  let activeExport=null;
   function emShow(){
     $("#export-modal").classList.remove("hidden");
     $("#em-icon").textContent="⏳";
@@ -4916,7 +5070,8 @@ async function loadAssets(){
     $("#em-err").classList.add("hidden"); $("#em-err").textContent="";
     $("#em-countdown").classList.add("hidden");
     $("#em-open-folder").classList.add("hidden");  // 生成中不显示
-    $("#em-close").disabled=true;
+    $("#em-close").disabled=false;
+    $("#em-close").textContent="取消导出";
     $("#em-time").textContent="0.0s";
     emStart=Date.now();
     clearInterval(emTimer);
@@ -4926,6 +5081,8 @@ async function loadAssets(){
   }
   function emFinish(ok, info){
     clearInterval(emTimer); emPollStop();
+    activeExport=null;
+    $("#em-close").textContent="关闭";
     const secs=((Date.now()-emStart)/1000).toFixed(1);
     $("#em-time").textContent=secs+"s";
     const bar=$("#em-bar");
@@ -4969,7 +5126,23 @@ async function loadAssets(){
     $("#export-modal").classList.add("hidden");
     $("#export-modal").onmouseenter=null;
   }
-  $("#em-close").onclick=emHide;
+  $("#em-close").onclick=async()=>{
+    const job=activeExport;
+    if(!job){ emHide(); return; }
+    const button=$("#em-close");
+    button.disabled=true;
+    button.textContent="正在取消…";
+    try{
+      const reply=await api("/api/export/cancel",job,{allowFail:true});
+      if(activeExport!==job || reply.ok) return;
+      $("#em-stage").textContent=reply.error;
+    }catch{
+      if(activeExport!==job) return;
+      $("#em-stage").textContent="未收到取消结果，请重试";
+    }
+    button.disabled=false;
+    button.textContent="取消导出";
+  };
   $("#em-open-folder").onclick=async()=>{
     try{
       const r=await api("/api/reveal",{});
@@ -5112,7 +5285,7 @@ async function loadAssets(){
       </details>`).join("") || '<p class="export-empty">未发现可预览的增量改动。</p>';
   }
 
-  async function openExportDialog(){
+  async function openExportDialog({previewOnly=false,incrementalOnly=false}={}){
     const openId=openedProjectId;
     if(!await flushPatches()||openId!==openedProjectId) return;
     const mask = document.createElement("div");
@@ -5141,16 +5314,30 @@ async function loadAssets(){
     mask.onclick = e => { if (e.target === mask) close(); };
     const updBtn = mask.querySelector("#eg-update");
     const fullBtn = mask.querySelector("#eg-full");
+    if(incrementalOnly) fullBtn.hidden=true;
+    if(incrementalOnly && !previewOnly) mask.querySelector("#export-title").textContent="增量导出确认";
+    if(previewOnly){
+      mask.querySelector("#export-title").textContent="JSON 待导出差异";
+      mask.querySelector(".mb-cancel").textContent="关闭";
+    }
     const syncList = mask.querySelector("#eg-sync");
     const runExport = async (mode, label, confirmed, sync) => {
       close();
       if(openId!==openedProjectId){ toast("工程已切换，请重新检查后再导出",true); return; }
       $("#em-path").textContent = cr.deliver || "—";
       $("#em-mode").textContent = label;
-      emShow();                       // 2026-11-26：先开进度弹窗，再发请求（之前漏了，导致没有进度显示）
+      activeExport={job_id:crypto.randomUUID(),expect_open_id:openId};
+      emShow();
       setStatus(label + "…");
       try {
-        const r = await api("/api/update_mcp", { mode, confirmed, sync, expect_open_id:openId }, { allowFail: true });
+        const r = await api("/api/update_mcp", { mode, confirmed, sync, ...activeExport }, { allowFail: true });
+        if(r.cancelled){
+          activeExport=null;
+          emHide();
+          setStatus("已取消导出");
+          toast("已取消导出，目标 MCP 未更新");
+          return;
+        }
         if (!r.ok) {
           emFinish(false, r.failure || (r.project_changed
             ? {stage:"check",message:"工程已切换。",action:"回到当前工程，重新打开导出预览。"}
@@ -5205,7 +5392,7 @@ async function loadAssets(){
     renderSyncRows(syncList, rows, false);
     mask.querySelector("#eg-decisions").hidden = !rows.length;
     const confirm = mask.querySelector("#eg-confirm");
-    updBtn.hidden = d.has_mcp===false;
+    updBtn.hidden = previewOnly || d.has_mcp===false;
     if (d.has_mcp===false) mask.querySelector("#eg-plan > h3").textContent = "生成方式";
     const compared = d.has_mcp === false || d.comparison_ok === true;
     const valid = errs.length === 0 && missing.length === 0;
@@ -5227,11 +5414,16 @@ async function loadAssets(){
     updBtn.onclick = async () => {
       const items = selections();
       if (rows.some(row => row.state === "conflict" && !items.includes(row.id))) {
-        toast("请先处理两边都已修改的内容。勾选「采用 JSON」可继续更新；如需采用 MCP，请重新打开工程同步。", true);
+        confirm.textContent="请先处理两边都已修改的内容。勾选「采用 JSON」后再更新，或关闭并从 MCP 同步。";
+        confirm.hidden=false;
         return;
       }
       const groups = incrementalEffects(d, sync.review || [], sync.rows || [], items);
-      if (!armed && (groups.remove.length || groups.change.length)) {
+      const noSelection=rows.length>0 && !items.length;
+      if (!armed && (groups.remove.length || groups.change.length || noSelection)) {
+        confirm.textContent=noSelection
+          ? "未勾选「采用 JSON」，这些差异会保留 MCP 的值。若要写入，请先勾选。"
+          : "请核对上方改动，再确认增量更新。";
         armed = true;
         confirm.hidden = false;
         updBtn.textContent = "确认增量更新";

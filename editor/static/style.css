@@ -447,10 +447,13 @@ body.hide-status .editor-status, body.hide-tree #tree-pane, body.hide-inspector 
 /* 功能页整组内容左移：收窄组左右内边距 */
 .func-page .group { padding-left: 6px; padding-right: 6px; }
 .func-page .g-title { margin-bottom: 8px; }
+.field.preview-content { grid-template-columns: 60px minmax(0,1fr); gap: 8px; }
+.field.preview-content > label { text-align: left; }
+.field.preview-content > input { min-width: 0; }
 .field.wide > label { text-align: left; font-size: 12px; }
 .field.wide > label.fchk { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: #1f2328; cursor: pointer; font-weight: 400; white-space: nowrap; }
 .field.wide.sub > label { color: #57606a; padding-left: 20px; }
-.field input[data-unit-text]:disabled { color: #737d88; background: #f3f5f7; cursor: not-allowed; }
+.field input[data-prop="decimals"]:disabled, .field input[data-unit-text]:disabled { color: #737d88; background: #f3f5f7; cursor: not-allowed; }
 .field.wide.dis > label { color: #9aa4af; }
 .field.wide.dis .row, .field.wide.dis input, .field.wide.dis select { opacity: .55; }
 .field.wide .row { align-items: center; min-height: 28px; }
@@ -580,8 +583,6 @@ body.hide-status .editor-status, body.hide-tree #tree-pane, body.hide-inspector 
 .var-check-pop .vc-create-row { display: flex; gap: 6px; align-items: center; margin: 6px 0 2px; }
 .var-check-pop .vc-create-row .vc-name { flex: 1 1 auto; min-width: 0; font-weight: 600; color: #cf222e;
   overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.var-check-pop .vc-create-row .vc-type { flex: 0 0 78px; height: 26px; }
-.var-check-pop .vc-create-row .vc-init { flex: 0 0 auto; height: 26px; }
 .var-check-pop .vc-create-row .vc-create { flex: 0 0 auto; width: auto; margin: 0; padding: 3px 10px; }
 /* 未知对象提示（2026-11-22 设计要求）：内联红框 + 是/否 */
 .insp-inline-err.insp-unknown-err { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
@@ -724,6 +725,10 @@ body.mode-vars #inspector { display: none !important; }
 .vw-dialog .check{display:flex;align-items:center;gap:7px;font-weight:650}
 .vw-dialog .check-field{display:grid;align-content:start;gap:10px}
 .vw-dialog .wide{grid-column:1/-1}
+#reference-variable-dialog .dialog-body { display:grid; gap:14px; }
+#reference-variable-dialog input[readonly] { background:#f6f8fa; }
+#reference-variable-dialog .variable-name-row { display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:end; gap:14px; }
+#reference-variable-dialog .config-choice { height:36px; white-space:nowrap; display:flex; align-items:center; gap:7px; }
 .vw-dialog .type-choices{display:flex;flex-wrap:wrap;gap:3px 18px}
 .vw-dialog .type-choice{display:inline-flex;align-items:center;gap:6px;min-height:32px;cursor:pointer;white-space:nowrap}
 .vw-dialog .type-choice input{width:15px;height:15px;margin:0;accent-color:#195cc9}
@@ -1028,3 +1033,10 @@ body.no-project #wl-return { display: none; }
   #topbar { flex-wrap: wrap; }
   .project-heading { order: 1; flex: 1 0 100%; }
 }
+
+.slot-notice {max-width:min(520px,90vw);padding:20px;border:1px solid #cdd8e5;border-radius:8px;color:#23344b}
+.slot-notice::backdrop {background:#172a4044}
+.slot-notice p {margin:0 0 12px;font-weight:600}
+.slot-notice a {display:block;overflow-wrap:anywhere;padding:10px 0;color:#175aa6}
+.slot-notice button {float:right;margin-top:12px}
+.sync-selection-warning {color:#a43c0b;font-size:13px;margin-right:auto}

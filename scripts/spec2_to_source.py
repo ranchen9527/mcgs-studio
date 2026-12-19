@@ -339,9 +339,8 @@ def convert(spec2: dict, export_dir: Path, assets_dir: Path) -> tuple[dict, list
                     out.update(showOutput=True,expression=output['expression'],outputType={0:'switch',1:'number',2:'string'}[output['fields'][0]],offText=output['off_text'],onText=output['on_text'])
                     if output['fields'][0]==1:
                         nf=q.appearance_prefix[5];digits=output['fields'][2];decimals=output['fields'][1]
-                        # Keep the original legacy automatic format implicit and byte-preserving.
-                        if not (nf==0xffffffff and decimals==0xffffffff and digits==0):
-                            out.update(numberFormat=3 if nf==0xffffffff else nf,naturalDecimal=decimals==0xffffffff,decimals=2 if decimals==0xffffffff else decimals,minIntegerDigits=max(1,digits),roundHalf=bool(q.appearance_prefix[4]))
+                        from label_output_format import decode_numeric_format
+                        out.update(decode_numeric_format(nf,decimals,digits,q.appearance_prefix[4]))
             # 多状态文本
             ms = c.get("multistate") or {}
             texts = ms.get("texts") or []
@@ -454,8 +453,10 @@ def convert(spec2: dict, export_dir: Path, assets_dir: Path) -> tuple[dict, list
                     if q.variable_type==2:
                         end=unit_slot(q.appearance,20)[1]
                         out['roundHalf']=bool(struct.unpack_from('<I',q.appearance,8)[0])
-                        out['naturalDecimal']=not bool(struct.unpack_from('<I',q.appearance,end+8)[0])
-                        if not out['naturalDecimal']:out['decimals']=struct.unpack_from('<I',q.appearance,end+12)[0]
+                        width,places=struct.unpack_from('<2I',q.appearance,end+8)
+                        natural=places==0xffffffff
+                        out.update(numberFormat=3,naturalDecimal=natural,decimals=2 if natural else places,
+                                   maxSignificantDigits=width if natural else 0,minIntegerDigits=1 if natural else width)
                 if kind=='标准按钮':
                     q=ButtonArchive.parse(style.CommonEnvelope.parse(_rec).project_without_animations());mp=q.metadata.properties
                     security = button_security(q)

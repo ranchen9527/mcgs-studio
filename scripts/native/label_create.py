@@ -474,10 +474,6 @@ def set_data_action(record, slot, flag, variable_name, variable_id):
 # 仪表/XY曲线/GIF/二维码 的内部配置（曲线条数、动图帧、二维码内容）尚未解到可安全改写的程度。
 RECORD_ONLY = {'0x5032', '0x503d:XYPicture', '0x503d:DrawGif', '0x503d:DrawQRcode'}
 
-# 新建时允许改名的构件。0x5033 存盘浏览内部两处自引用，改名会让列定义失配
-# （02 分册 §3 已记录），因此默认禁止。
-NO_RENAME = {0x5033}
-
 ALIASES = {
     'label': '0x5008', '标签': '0x5008', 'text': '0x5008',
     'input': '0x5025', '输入框': '0x5025',
@@ -526,12 +522,49 @@ def resolve_module(key):
     return module_key
 
 
-def _rename(cm, name):
-    record = cm.to_record()
-    record.payload = cm.prefix + text(name) + cm.metadata.to_bytes() + cm.content
-    check = CommonEnvelope.parse(record)
+def self_name_slot(cm):
+    """定位 3.3.6 的构件自引用，不搜索或替换列名、绑定和显示文本。"""
+    from mcs_window_archive import Reader
+    kind = cm.record.type_id
+    if kind not in (0x502e, 0x5033):
+        return None
+    r = Reader(cm.content)
+    try:
+        if kind == 0x502e:
+            from 原生趋势样式 import HistoryCurveStyle
+            spans = HistoryCurveStyle(cm.content).spans
+            r.pos = next(span.offset for span in spans if span.name == '4c')
+        else:
+            from 当前存盘浏览样式 import parse_current_save_data
+            fields = parse_current_save_data(cm.content).metadata
+            r.pos = fields['native_name_span'][0]
+        start = r.pos
+        value, _, wide = r.cstring()
+        if not wide or not value or '\x00' in value:
+            raise ValueError('无效的内部名称')
+        return start, r.pos, value
+    except ValueError as error:
+        raise ValueError(f'构件 {cm.name.value!r} 无法解析内部名称，停止导出') from error
+
+
+def verify_control_name(cm):
+    slot = self_name_slot(cm)
+    if slot and slot[2] != cm.name.value:
+        raise ValueError(f'构件名称 {cm.name.value!r} 与内部引用 {slot[2]!r} 不一致')
+
+
+def rename_control(cm, name):
+    if not isinstance(name, str) or not name.strip() or '\x00' in name:
+        raise ValueError('构件名称无效')
+    slot = self_name_slot(cm)
+    if slot and slot[2] != name:
+        start, end, _ = slot
+        cm.content = cm.content[:start] + text(name) + cm.content[end:]
+    cm.name.value = name
+    check = CommonEnvelope.parse(cm.to_record())
     if check.name.value != name:
         raise ValueError('Control name does not roundtrip')
+    verify_control_name(check)
     return check
 
 
@@ -550,11 +583,6 @@ def build_control(kind, name, caption=None, rect=None, features=None):
     module = T.CONTROL_MODULES[module_key]
     payload = module['payload']
     cm = CommonEnvelope.parse(ControlRecord(kind_id, payload, write_count(len(payload)), 0))
-    # 存盘浏览可克隆并调整几何，但必须保留模板原名，不能破坏内部自引用。
-    # 旧入口连“原名不变”的克隆也拒绝，导致只测位置尺寸仍无法新建。
-    if kind_id in NO_RENAME and name != cm.name.value:
-        raise ValueError('control %s must keep native name %r (self-referenced columns)'
-                         % (module_key, cm.name.value))
     if cm.animations:
         raise ValueError('default module for %s unexpectedly carries animations' % module_key)
     supported = T.CONTROL_FEATURES.get('0x%04x' % kind_id, [])
@@ -572,13 +600,13 @@ def build_control(kind, name, caption=None, rect=None, features=None):
     if blocks:
         prefix = (cm.prefix[:cm.animation_start] + struct.pack('<H', len(blocks))
                   + b''.join(blocks) + cm.prefix[cm.animation_end:])
-        raw = prefix + text(name) + cm.metadata.to_bytes() + cm.content
+        raw = prefix + cm.name.to_bytes() + cm.metadata.to_bytes() + cm.content
         cm = CommonEnvelope.parse(ControlRecord(kind_id, raw, write_count(len(raw)), 0))
         if len(cm.animations) != len(blocks):
             raise ValueError('Animation count does not roundtrip')
         if [a['class_name'] for a in cm.animations] != [T.FEATURE_CLASSES[k] for k in FEATURE_ORDER if k in ticks]:
             raise ValueError('Animation classes do not roundtrip')
-    check = _rename(cm, name)
+    check = rename_control(cm, name)
     record = check.to_record()
     if rect is not None:
         target = _to_native_rect(rect, allow_nonpositive=(kind_id == 0x5002))   # 直线逻辑参数允许 0/负
@@ -625,6 +653,7 @@ def build_control(kind, name, caption=None, rect=None, features=None):
         if len(MultiState.parse(record).levels) != int(states):
             raise ValueError('state count does not roundtrip')
     final = CommonEnvelope.parse(record)
+    verify_control_name(final)
     if final.name.value != name:
         raise ValueError('Control name does not roundtrip')
     if "click" in ticks:

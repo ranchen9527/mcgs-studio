@@ -40,8 +40,13 @@ def main():
                 q=InputRecord.parse(e.project_without_animations());end=unit_slot(q.appearance,20)[1]
                 if q.variable_type==2:
                     ck(case,'roundHalf',bool(struct.unpack_from('<I',q.appearance,8)[0]),bool(c.get('roundHalf',True)))
-                    ck(case,'naturalDecimal',not bool(struct.unpack_from('<I',q.appearance,end+8)[0]),bool(c.get('naturalDecimal',False)))
-                    if not c.get('naturalDecimal'):ck(case,'decimals',struct.unpack_from('<I',q.appearance,end+12)[0],c.get('decimals',0))
+                    width,places=struct.unpack_from('<2I',q.appearance,end+8)
+                    natural=c.get('naturalDecimal',True)
+                    ck(case,'naturalDecimal',places==0xffffffff,natural)
+                    if natural:ck(case,'maxSignificantDigits',width,c.get('maxSignificantDigits',0))
+                    else:
+                        ck(case,'minIntegerDigits',width,c.get('minIntegerDigits',1))
+                        ck(case,'decimals',places,c.get('decimals',2))
                     counts['input_float_formats']+=1
             if c['kind']=='标准按钮':
                 q=ButtonArchive.parse(e.project_without_animations());m=q.metadata.properties;same=bool(c.get('sameImage'));up=c.get('up',{}).get('image',c.get('image'));down=c.get('down',{}).get('image',c.get('image'))

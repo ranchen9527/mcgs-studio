@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "description": "Editor creation defaults. Template payloads remain independent binary references.",
+  "description": "Editor creation defaults. Binary templates come from MCP projects created by the author.",
   "kinds": {
     "位图": {
       "rect": [
@@ -170,7 +170,9 @@
       "bold": true,
       "numberFormat": 3,
       "naturalDecimal": true,
-      "minIntegerDigits": 1
+      "minIntegerDigits": 1,
+      "maxSignificantDigits": 0,
+      "decimals": 2
     },
     "椭圆": {
       "rect": [
@@ -298,8 +300,10 @@
       "minValue": -10000000,
       "maxValue": 10000000,
       "numberFormat": 0,
-      "decimals": 0,
-      "naturalDecimal": false,
+      "decimals": 2,
+      "naturalDecimal": true,
+      "maxSignificantDigits": 0,
+      "minIntegerDigits": 1,
       "roundHalf": true,
       "enabledExpression": "",
       "enabledWhen": 0,

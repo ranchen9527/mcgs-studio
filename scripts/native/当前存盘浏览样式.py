@@ -44,7 +44,9 @@ def parse_current_save_data(data):
         for _ in range(5):q.cstring()
         q.take(8)
     assert q.u32()==0
+    start=q.pos
     q.cstring()
+    result.metadata['native_name_span']=(start,q.pos)
     config={}
     def word(name):
         offset=q.pos

@@ -17,7 +17,10 @@ def runtime_root():
 def project_runtime(project, spec):
     root = runtime_root()
     if root is None:
-        return project
+        # 多份 JSON 可以位于同一目录。保留目录同名工程原有的 work。
+        if os.path.normcase(spec.stem) == os.path.normcase(project.name):
+            return project
+        root = project / "work"
     identity = os.path.normcase(str(spec.resolve()))
     key = sha256(identity.encode("utf-8")).hexdigest()[:16]
     return root / "projects" / f"{project.name}-{key}"

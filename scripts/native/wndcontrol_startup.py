@@ -6,7 +6,8 @@
     blob[:796]
     + 启动窗口列表
     + 内存窗口列表
-    + 主控窗口其余属性
+    + 主控窗口属性数组（25 个 OLE Variant）
+    + 子窗口 ID 列表（u16 数量，逐项 u32）
 
 两个列表均为 u16 名称数量、CString 名称数组、u16 ID 数量、u32 ID 数组。
 空模板里内存窗口的两个数量均为 0。
@@ -82,6 +83,47 @@ def parse(blob: bytes) -> dict:
     memory, memory_end = _read_windows(blob, startup["record_end"], "内存窗口")
     return {**startup, "memory_windows": [(name, wid) for name, wid, _, _ in memory],
             "memory_end": memory_end}
+
+
+def _child_list(blob):
+    """Locate the final array structurally, including variable-length strings."""
+    from mcs_window_archive import Reader, OleVariant
+    r = Reader(blob, parse(blob)["memory_end"])
+    if r.u16() != 25:
+        raise ValueError("主控窗口属性数量无法识别，不能定位子窗口名单")
+    for _ in range(25):
+        OleVariant.parse(r)
+    offset = r.pos
+    count = r.u16()
+    if r.pos + 4 * count != len(blob):
+        raise ValueError("主控窗口子窗口名单长度异常")
+    ids = [r.u32() for _ in range(count)]
+    if 0 in ids or len(set(ids)) != count:
+        raise ValueError("主控窗口子窗口名单含无效或重复 ID")
+    return offset, ids
+
+
+def child_ids(blob):
+    return _child_list(blob)[1]
+
+
+def set_children(blob, flags, *, rebuild=False):
+    """Preserve unpaired entries and relative order during incremental export."""
+    offset, old = _child_list(blob)
+    if any(type(k) is not int or not 0 < k <= 0xffffffff or type(v) is not bool
+           for k, v in flags.items()):
+        raise ValueError("子窗口 ID 或标志无效")
+    ids = [] if rebuild else [k for k in old if flags.get(k, True)]
+    existing = set(ids)
+    ids.extend(k for k, child in flags.items() if child and k not in existing)
+    if len(ids) > 65535:
+        raise ValueError("子窗口数量超出范围")
+    if ids == old:
+        return blob
+    updated = blob[:offset] + struct.pack(f"<H{len(ids)}I", len(ids), *ids)
+    if child_ids(updated) != ids:
+        raise ValueError("子窗口名单回环失败")
+    return updated
 
 
 def set_startup(blob: bytes, name: str, wid: int) -> bytes:

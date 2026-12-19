@@ -94,13 +94,13 @@
 | 报警条 | 252×60 | 14 | `{"fill":null,"border":null,"alarmObject":""}` |
 | 报警浏览 | 397×217 | — | `{}` |
 | 标准按钮 | 100×60 | 14 | `{"fill":null,"border":null,"borderWidth":1,"text":"抬起","image":"@sys:标准按钮_默认图片.png","sameProps":false,"sameImage":false,"pressScript":"","releaseScript":""}` |
-| 标签 | 100×60 | 14 | `{"fill":[255,255,255],"border":[0,0,0],"borderWidth":2,"numberFormat":3,"naturalDecimal":true,"minIntegerDigits":1}` |
+| 标签 | 100×60 | 14 | `{"fill":[255,255,255],"border":[0,0,0],"borderWidth":2,"numberFormat":3,"naturalDecimal":true,"minIntegerDigits":1,"maxSignificantDigits":0,"decimals":2}` |
 | 椭圆 | 100×60 | — | `{"fill":null,"border":[0,0,0],"borderWidth":2}` |
 | 百分比填充 | 100×60 | 14 | `{"fill":[128,128,128],"bg":[255,255,255],"color":[0,0,0],"borderType":2}` |
 | 直线 | 144×0 | — | `{"fill":null,"border":[0,0,0],"borderWidth":2}` |
 | 矩形 | 100×60 | — | `{"fill":null,"border":[0,0,0],"borderWidth":2}` |
 | 组合框 | 160×157 | 14 | `{"fill":null,"border":null,"borderWidth":1,"rowHeight":35,"textColor":[0,0,0],"oddBg":[255,255,255],"evenBg":[255,255,255],"comboImages":null}` |
-| 输入框 | 100×60 | 14 | `{"fill":[255,255,255],"borderWidth":1,"borderType":2,"align":1,"valign":1,"text":"","minValue":-10000000,"maxValue":10000000,"numberFormat":0,"decimals":0,"naturalDecimal":false,"roundHalf":true,"enabledExpression":"","enabledWhen":0,"disabledStyle":0}` |
+| 输入框 | 100×60 | 14 | `{"fill":[255,255,255],"borderWidth":1,"borderType":2,"align":1,"valign":1,"text":"","minValue":-10000000,"maxValue":10000000,"numberFormat":0,"decimals":2,"naturalDecimal":true,"maxSignificantDigits":0,"minIntegerDigits":1,"roundHalf":true,"enabledExpression":"","enabledWhen":0,"disabledStyle":0}` |
 <!-- END GENERATED DEFAULTS -->
 
 ## 设计自检

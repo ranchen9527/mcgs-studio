@@ -15,9 +15,19 @@ def check():
         try:action()
         except ContractError:passed.append(name);return
         raise AssertionError(name)
+    curve = dict(kind='历史曲线', name='新名', _nativeControlName='原名')
+    good('retain curve identity through normalization', lambda:
+         normalize(base(curve))['windows'][0]['controls'][0]['_nativeControlName'] == '原名')
+    rejects('dangling unit label', lambda: normalize(base(dict(kind='输入框',name='输入',unitLabel='已删'))))
     c=dict(kind='标签',name='label',output=dict(enabled=True,type='int',expression='value'),displayVar='value')
     original=base(c);before=deepcopy(original);result=normalize(original);out=result['windows'][0]['controls'][0]
     good('one canonical label representation',lambda:out['showOutput'] is True and out['outputType']=='number' and out['expression']=='value' and 'output' not in out and 'displayVar' not in out)
+    precision=dict(kind='标签',showOutput=True,outputType='number',numberFormat=3,maxSignificantDigits=16)
+    fixed=normalize(base(dict(precision,naturalDecimal=False)))['windows'][0]['controls'][0]
+    good('fixed decimals clear significant digits',lambda:fixed['maxSignificantDigits']==0)
+    rejects('invalid significant digits',lambda:normalize(base(dict(precision,maxSignificantDigits=17))))
+    for name,value in [('minIntegerDigits',0),('maxSignificantDigits',17),('decimals',7),('naturalDecimal',1)]:
+        rejects('input '+name,lambda:normalize(base(dict(kind='输入框',**{name:value}))))
     good('caller unchanged',lambda:original==before)
     good('idempotent',lambda:normalize(result)==result)
     rejects('conflicting label aliases',lambda:normalize(base(dict(c,expression='other'))))

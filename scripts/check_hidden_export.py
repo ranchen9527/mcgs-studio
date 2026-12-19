@@ -2,12 +2,12 @@
 from pathlib import Path
 import ast,json,subprocess,sys
 S=Path(__file__).resolve().parents[1]
-files=['editor/server.py','scripts/converter/convert.py','scripts/converter/convert_create.py','assets/native-cli/scripts/mcgs_file.py','scripts/add_control_from_template.py']
+files=['editor/server.py','editor/export_job.py','scripts/converter/convert.py','scripts/converter/convert_create.py','assets/native-cli/scripts/mcgs_file.py','scripts/add_control_from_template.py']
 calls=0
 for rel in files:
     tree=ast.parse((S/rel).read_text(encoding='utf-8'))
     for n in ast.walk(tree):
-        if isinstance(n,ast.Call) and isinstance(n.func,ast.Attribute) and isinstance(n.func.value,ast.Name) and n.func.value.id=='subprocess' and n.func.attr=='run':
+        if isinstance(n,ast.Call) and isinstance(n.func,ast.Attribute) and isinstance(n.func.value,ast.Name) and n.func.value.id=='subprocess' and n.func.attr in ('run','Popen'):
             flags=next((k.value for k in n.keywords if k.arg=='creationflags'),None)
             assert flags is not None,(rel,n.lineno)
             assert 'CREATE_NO_WINDOW' in ast.unparse(flags),(rel,n.lineno)

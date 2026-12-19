@@ -305,22 +305,21 @@ def plan_window_properties(spec, export_dir) -> dict:
     changed = 0
     startup = str((spec.get("project") or {}).get("startWindow") or "")
     startup_report = None
+    import wndcontrol_startup as WS
+    master = next((r for r in idx["rows"] if r["table"] == "WndControl" and r.get("iID") == 1), None)
+    if not master:
+        raise ValueError("MCP 缺少主控窗口，无法核对子窗口名单")
+    raw = (_P(export_dir) / master["lbObjects"]["file"]).read_bytes()
+    flags = {name2id[w["name"]]: bool(w.get("child")) for w in wins}
+    updated = WS.set_children(raw, flags, rebuild=True)
     if startup:
         if startup not in rows:
             raise ValueError("启动窗口不存在：%s" % startup)
-        _wc = [r for r in idx["rows"] if r.get("table") == "WndControl"
-               and int(r.get("iID") or -1) == 1]
-        if not _wc:
-            raise ValueError("MCP 缺少 WndControl/1，无法设置启动窗口")
-        _wf = _wc[0].get("lbObjects") or {}
-        _wc_blob = (_P(export_dir) / _wf["file"]).read_bytes()
-        import wndcontrol_startup as WS
-        _cur = WS.parse(_wc_blob)
-        if _cur["name"] != startup or _cur["wid"] != rows[startup][0]:
-            _raw=WS.set_startup(_wc_blob,startup,rows[startup][0])
-            pending.append({"table":"WndControl","iID":1,"raw":_raw})
-            changed += 1
-        startup_report = {"name": startup, "wid": rows[startup][0], "was": _cur["name"]}
+        startup_report = {"name": startup, "wid": name2id[startup], "was": WS.read_startup(raw)["name"]}
+        updated = WS.set_startup(updated, startup, name2id[startup])
+    if updated != raw:
+        pending.append({"table": "WndControl", "iID": 1, "raw": updated})
+        changed += 1
     for w in wins:
         wname = w.get("name")
         if wname not in rows:
@@ -330,8 +329,7 @@ def plan_window_properties(spec, export_dir) -> dict:
         try:
             cur = WP.read_props(blob)
         except Exception as e:
-            print("窗口属性解析失败，跳过 %s: %s" % (wname, e), file=sys.stderr)
-            continue
+            raise ValueError(f"窗口属性解析失败，无法核对子窗口设置：{wname}") from e
         kw = {}
         size = w.get("size")
         if size and list(size) != list(cur["size"]):

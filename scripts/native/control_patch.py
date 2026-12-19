@@ -211,7 +211,7 @@ def _sync_input_appearance(q):
 def edit(record,changes,variables=None):
     # 2026-11-27：state_text_colors 的实现（逐态字符色）早已写在下方，却漏登记在 allowed 里，
     # 导致 cp.edit 入口直接抛 "Unknown or empty control edit"、被 self_filter 静默剔除。
-    allowed={'bounds','fill','border','line_width','text','text_color','align','valign','font','ensure_text','image','unit','binding','output_binding','colors','font_height','bit_display','bit','display_mode','display_bit','output_category','output_bit','same_variable','op','operand','upper','lower','delay','interval','minimum','maximum','format','password','enabled_expression','natural_decimal','decimals','round_half','disabled_style','disabled_when_nonzero','enabled_invert','disabled_appearance','window_action','data_action','system_action','press_source','release_source','repair_input_metadata','appearance','states','state_images','state_texts','state_text_colors','levels','combo_bg','radius','up','down','same_attr','same_image','state_fills','state_fonts','state_aligns','state_groups','click_actions','label_output','visibility','alarm_object','native_common'}
+    allowed={'bounds','fill','border','line_width','text','text_color','align','valign','font','ensure_text','image','unit','binding','output_binding','colors','font_height','bit_display','bit','display_mode','display_bit','output_category','output_bit','same_variable','op','operand','upper','lower','delay','interval','minimum','maximum','format','password','enabled_expression','natural_decimal','input_digits','decimals','round_half','disabled_style','disabled_when_nonzero','enabled_invert','disabled_appearance','window_action','data_action','system_action','press_source','release_source','repair_input_metadata','appearance','states','state_images','state_texts','state_text_colors','levels','combo_bg','radius','up','down','same_attr','same_image','state_fills','state_fonts','state_aligns','state_groups','click_actions','label_output','visibility','alarm_object','native_common'}
     if record.type_id == 0x5028:
         allowed.add('mouse_down_source')
     if record.type_id in SYMBOL_DIRECTIONS:
@@ -933,7 +933,7 @@ def edit(record,changes,variables=None):
             special -= {'enabled_expression', 'enabled_invert', 'disabled_appearance'} & set(_btn)
 
     if special & {'unit','binding','minimum','maximum','format','password','enabled_expression','display_mode','display_bit','output_category','output_bit','same_variable','op','operand','upper','lower','delay','interval',
-                  'natural_decimal','decimals','round_half','disabled_when_nonzero','disabled_style'}:
+                  'natural_decimal','input_digits','decimals','round_half','disabled_when_nonzero','disabled_style'}:
         if kind!=0x5025:raise ValueError('Input properties require an input control')
         if 'binding' in changes:
             binding = changes['binding']
@@ -945,21 +945,21 @@ def edit(record,changes,variables=None):
                 q.variable = name
                 q.properties[5:7] = [ident, input_kind]
                 q.expression_cache = b''
-        if 'natural_decimal' in changes or 'decimals' in changes:
-            # unit字符串后：show_unit/image_gate/natural/digits；+8另为四舍五入。
+        if {'natural_decimal','input_digits','decimals'} & changes.keys():
             from mcs_input_text import unit_slot
-            natural_at=unit_slot(q.appearance,20)[1]+8
-            natural = changes.get('natural_decimal')
-            digits = changes.get('decimals')
-            if natural is None:
-                natural = struct.unpack_from('<I', q.appearance, natural_at)[0] == 0
-            if not natural and (digits is None or not isinstance(digits, int) or not 0 <= digits <= 6):
-                raise ValueError('关掉自然小数时必须给出 0..6 的小数位数')
-            flag = 0 if natural else 1
-            appearance = bytearray(q.appearance)
-            struct.pack_into('<I', appearance, natural_at, flag)
-            struct.pack_into('<I', appearance, natural_at+4, 0xffffffff if natural else digits)
-            q.appearance = bytes(appearance)
+            offset=unit_slot(q.appearance,20)[1]+8
+            old_width,old_decimals=struct.unpack_from('<2I',q.appearance,offset)
+            was_natural=old_decimals==0xffffffff
+            natural=changes.get('natural_decimal',was_natural)
+            width=changes.get('input_digits',old_width if bool(natural)==was_natural else (0 if natural else 1))
+            places=changes.get('decimals',2 if was_natural else old_decimals)
+            if type(width) is not int or not (0 if natural else 1)<=width<=16:
+                raise ValueError('输入框最大有效位数应为 0..16，最小整数位数应为 1..16')
+            if not natural and (type(places) is not int or not 0<=places<=6):
+                raise ValueError('固定小数位数应为 0..6')
+            appearance=bytearray(q.appearance)
+            struct.pack_into('<2I',appearance,offset,width,0xffffffff if natural else places)
+            q.appearance=bytes(appearance)
             _sync_input_appearance(q)
         if 'format' in changes:
             # appearance+12：0 十进制 / 1 十六进制 / 2 二进制 / 0xFFFFFFFF 自然（浮点、字符）

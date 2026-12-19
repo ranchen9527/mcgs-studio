@@ -1,5 +1,5 @@
 """Studio label numeric output policy; independent of the bound variable type."""
-FORMAT_KEYS={'numberFormat','naturalDecimal','decimals','minIntegerDigits','roundHalf'}
+FORMAT_KEYS={'numberFormat','naturalDecimal','decimals','minIntegerDigits','maxSignificantDigits','roundHalf'}
 def numeric_format(control):
     if not FORMAT_KEYS.intersection(control):return None
     nf=control.get('numberFormat',3)
@@ -12,11 +12,23 @@ def numeric_format(control):
     for key in ('naturalDecimal','roundHalf'):
         if key in control and type(control[key])is not bool:raise ValueError('标签'+key+'须为布尔值')
     natural=control.get('naturalDecimal',True) if nf==3 else False
-    # Native automatic decimals encode the default width as zero, both
-    # with and without a binding. Keep the editor minimum at one.
-    native_digits = 0 if natural and digits == 1 else digits
+    maximum=control.get('maxSignificantDigits',0)
+    if type(maximum) is not int or not 0<=maximum<=16:
+        raise ValueError('标签最大有效位数须为0..16的整数')
+    # CAniOutput reuses the width slot for two mutually exclusive settings.
+    native_digits = maximum if natural else digits
     return dict(fields=[1,0xffffffff if natural else (decimals if nf==3 else 0),native_digits,0],
                 numeric_format=dict(format=0xffffffff if nf==3 else nf,round_half=int(nf==3 and not natural and control.get('roundHalf',True))))
+
+def decode_numeric_format(radix, decimals, width, rounding):
+    floating = radix == 0xffffffff
+    natural = floating and decimals == 0xffffffff
+    return dict(numberFormat=3 if floating else radix,
+                naturalDecimal=natural, decimals=2 if natural else decimals,
+                minIntegerDigits=1 if natural else width,
+                maxSignificantDigits=width if natural else 0,
+                roundHalf=bool(rounding))
+
 def output_fields(control):
     ot=control.get('outputType') or 'number'
     if ot=='number':

@@ -58,8 +58,38 @@ def make_window_blob(template_plain: bytes, *, name: str, size=DEFAULT_SIZE,
     return blob
 
 
-def next_window_id(existing_ids) -> int:
-    return (max(int(x) for x in existing_ids) + 1) if existing_ids else 1
+def window_records(windows, resolution, existing=None):
+    """Allocate the whole batch before resolving forward public-window references."""
+    from window_props_patch import encode_bg
+
+    ids = dict(existing or {})
+    start = max(ids.values(), default=0) + 1
+    for ident, win in enumerate(windows, start):
+        name = win["name"]
+        if not name or name in ids:
+            raise ValueError(f"窗口名称为空或重复：{name}")
+        ids[name] = ident
+
+    templates = {}
+    for win in windows:
+        name = win["name"]
+        ident = ids[name]
+        ref = win.get("refWindow", win.get("refPublic"))
+        if isinstance(ref, dict):
+            ref = ref.get("name")
+        if ref and ref not in ids:
+            raise ValueError(f"公共窗口不存在：{name} → {ref}")
+        first = ident == 1
+        if first not in templates:
+            templates[first] = default_record(first=first)
+        bg, mode = win.get("bg"), win.get("childMode")
+        raw = make_window_blob(templates[first], name=name, new_id=ident,
+                               size=win.get("size") or resolution,
+                               bg=DEFAULT_BG if bg is None else encode_bg(bg),
+                               child=bool(win.get("child")), child_mode=1 if mode is None else mode,
+                               ref_public=ids.get(ref))
+        verify_window(raw, ident, name)
+        yield ident, name, str(win.get("note", DEFAULT_NOTE) or ""), raw
 
 
 def build_insert_manifest(input_sha256: str, entries) -> dict:

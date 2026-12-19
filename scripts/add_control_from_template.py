@@ -98,7 +98,8 @@ def build(mcp: Path, export: Path, window: str, kind: str, name: str,
         prefix = len(template).to_bytes(4, "little")
     rec = M["mwa"].ControlRecord(tid, template, prefix, 0)
     env = M["style"].CommonEnvelope.parse(rec)
-    env.name.value = name
+    from label_create import rename_control
+    env = rename_control(env, name)
     x, y, wd, ht = rect_xywh
     env.set_rect((x, y, x + wd, y + ht))          # native rect 是 (l,t,r,b)
     new_rec = env.to_record()

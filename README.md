@@ -1,57 +1,48 @@
 # Mcgs Studio
 
-**面向昆仑通态 McgsPro 3.3.6 的 HMI 可视化组态工具。** 在 Windows 本地浏览器里编辑触摸屏画面，用画布完成窗口、构件、变量绑定、按钮动作与可见条件的配置，导出可直接在 McgsPro 中编译的 `.mcp` 工程。
+**面向昆仑通态 McgsPro 3.3.6 的 HMI 可视化组态工具。** 在 Windows 本地浏览器中编辑触摸屏画面，从零创建 MCP 工程，或在已有工程上重设计界面、优化交互。
 
-适配目标 **McgsPro 3.3.6**，新建底库对应 **3.3.6.6354 SP1.3**。**第三方辅助工具，非昆仑通态官方产物。** 由 Ranchen 独立开发，自有代码与文档采用 [MIT 许可](LICENSE)。
+Mcgs Studio 由 Ranchen 独立开发，是第三方工具，与昆仑通态官方无隶属关系。使用本工具无需原厂账号或授权码。新建工程模板适配 **McgsPro 3.3.6.6354 SP1.3**。
+
+[V1.1.2 更新说明](CHANGELOG.md#v112) · [运行依赖](references/editor-workflow.md#运行依赖) · [支持范围](references/capabilities.md)
 
 ## 核心能力
 
-| 能力 | 说明 |
-|---|---|
-| **可视化编辑界面** | 浏览器内的画布式编辑器：拖放构件、实时预览、属性面板逐项配置，改完立即可见，不必记字段名 |
-| **界面重设计与 UI 优化** | 导入既有 MCP，在保留设备配置、变量、策略与原生数据的前提下重做布局、样式与导航 |
-| **生成全新 MCP** | 选择目标分辨率，从表结构一次创建底库，导出可直接编译的完整工程 |
-| **原生工程增量更新** | 在工程副本上写入已核对的改动，回读验证后交付，保留原生字段与工程版本 |
-| **多分辨率底库** | 480×272 / 800×480 / 1024×600 / 1024×768 / 1920×1080，按目标分辨率直接建库 |
+| 能力 | 使用方式 |
+| --- | --- |
+| 可视化编辑 | 在画布上摆放构件，通过属性面板配置文本、图片、变量绑定、按钮动作和可见条件，实时预览布局。 |
+| 界面重设计与 UI 优化 | 导入已有 MCP，调整配色、布局和导航，保留已有设备配置、变量和策略。 |
+| 生成全新 MCP | 选择目标分辨率，制作窗口和构件，完整导出时直接生成对应尺寸的工程。 |
+| 增量更新原生工程 | 将核对后的改动写入工程副本，回读验证后更新 MCP。具体范围见[构件能力清单](references/capabilities.md)。 |
+| 多分辨率建库 | 支持 480×272、800×480、1024×600、1024×768、1920×1080。 |
 
-## 怎么用
+## 工程保存与导出
 
-### 作为独立工具
+编辑器将修改保存到 JSON。首次生成 MCP 时选择完整重建。已有工程需要保留通讯、策略或其他原生设置时，优先使用增量更新。导出前核对目标路径、删除清单和同名换型项。建议保留原工程备份。
 
-1. 下载 Release 中的 `mcgs-studio-v1.1.1.zip` 与 `SHA256SUMS.txt`，先核对哈希再解压。
-2. 安装 Python 3.11+、PowerShell 7、Access ODBC 与位数匹配的 ACE OLEDB，执行 `python -m pip install pyodbc Pillow`。
-3. 双击 `editor/start_editor.bat`，或运行 `python editor/launch.py`，打开 <http://127.0.0.1:8888/>。
-4. 新建工程或导入既有 `.mcp`，在画布上编辑，最后在浏览器内点击导出。
+打开时若提示 JSON 与 MCP 不一致，先检查差异方向。需要从 MCP 取回改动时，勾选对应内容再同步。其他待导出的 JSON 修改会继续保留。
 
-编辑器操作与排错见[编辑器操作与交付](references/editor-workflow.md#运行依赖)。
+## 快速开始
 
-### 作为 AI Skill
+### 独立使用可视化编辑器
 
-把整个 `mcgs-studio` 目录放进宿主支持的 Skill 目录，即可在对话里驱动组态：说清设备与画面需求，AI 负责选型、绑定与写入，你在浏览器里复核。完整工作流见 [SKILL.md](SKILL.md)。
+1. 下载 `mcgs-studio-v1.1.2.zip` 和 `SHA256SUMS.txt`，用 PowerShell 运行 `Get-FileHash .\mcgs-studio-v1.1.2.zip -Algorithm SHA256`，核对摘要后解压。
+2. 在 Windows 上安装 Python 3.11+、PowerShell 7、Access ODBC 和位数匹配的 ACE OLEDB，运行 `python -m pip install pyodbc Pillow`。详见[运行依赖](references/editor-workflow.md#运行依赖)。
+3. 进入 `mcgs-studio` 目录，双击 `editor/start_editor.bat` 或运行 `python editor/launch.py`，在浏览器打开 <http://127.0.0.1:8888/>。第二个工程可使用备用端口 8889。两个端口都占用时，请先在编辑器中保存并关闭一个工程。同一工程不能重复打开。
+4. 新建工程或导入 MCP。编辑内容保存为 `mcgs-studio/v2` 工程 JSON。核对画面和绑定后，在编辑器中选择完整导出或增量更新。
 
-## 支持的构件与属性
+### 作为 AI Skill 使用
 
-覆盖标签、输入框、标准按钮、动画按钮、动画显示、位图、矩形、椭圆、圆角矩形、直线、组合框、百分比填充、实时曲线、历史曲线、存盘浏览、报警条、报警浏览、配方等。
+将完整的 `mcgs-studio` 目录放入宿主支持的 Skill 目录，按上面的步骤安装运行依赖。告诉 AI 目标分辨率、画面需求，或提供待优化工程及需要保留的功能。按 [Skill 工作流程](SKILL.md)审阅预览、确认设计，再在编辑器中导出 MCP。
 
-属性、事件、可见度、安全属性与脚本绑定的支持范围见[构件能力清单](references/capabilities.md)；界面设计规则见[设计规则](references/ui-design.md)。
+浏览器用于检查布局和属性。工程编译、模拟运行及真机验收请在 McgsPro 和相应设备上完成。
 
-## 边界
+## 验证与反馈
 
-- **新建、编辑与导出均在本工具内完成，无需安装 McgsPro。** 底库生成、增量写入与反读验证同样在本工具内完成。
-- **编译、模拟运行与设备烧录需在 McgsPro 及实际设备中进行。** 开发阶段会用本机 McgsPro 打开导出的 MCP，核对显示与运行结果。
-- 工程数据格式为 `mcgs-studio/v2` JSON，不提供旧版 JSON 迁移。
+在工具目录运行 `python -B scripts/check_repository.py` 检查发布清单，运行 `python -B scripts/check_full_creation_features.py` 验证输出格式与可见度。反馈问题时请附版本、复现步骤和脱敏最小示例。
 
-## 验证
-
-```powershell
-python -B scripts/check_repository.py              # 文件清单、文档链接、发布内容与脱敏
-python -B scripts/check_full_creation_features.py  # 公开最小用例：新建、导出、反读
-```
-
-反馈请附版本号、复现步骤与脱敏的最小示例。见[更新日志](CHANGELOG.md)、[维护说明](references/maintenance.md)。
+[更新日志](CHANGELOG.md) · [维护说明](references/maintenance.md) · [资源说明](references/asset-provenance.md)
 
 ## 许可与归属
 
-自有代码与文档采用 [MIT 许可](LICENSE)，Copyright (c) 2026 Ranchen。
-
-昆仑通态、McgsPro 为各自权利人的产品名称，此处仅用于说明兼容范围。工程记录的组成与运行角色见[资源说明](references/asset-provenance.md)。
+Copyright (c) 2026 Ranchen。项目代码、文档、工程模板、数据记录和构件默认图片均采用 [MIT 许可](LICENSE)。模板由作者自行创建的二进制 MCP 工程整理生成，默认图片从这些工程中提取。昆仑通态和 McgsPro 名称仅用于说明兼容范围。

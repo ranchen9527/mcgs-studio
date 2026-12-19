@@ -2,13 +2,13 @@
  "schema": 1,
  "generated": "2026-11-10",
  "source": {
-  "basis": "Mcgs Studio 3.3.6 构件记录（按工程格式整理）",
+  "basis": "作者自建 MCP 工程的构件默认值（适配 McgsPro 3.3.6）",
 
   "version": "McgsPro 3.3.6.6354 SP1.3",
   "windows": 3,
   "controls": 18,
   "kinds": 16,
-  "note": "按工程格式整理的字段默认值。"
+  "note": "从作者自建工程的构件记录整理出字段默认值。"
  },
  "button_state_map": {
   "text": {

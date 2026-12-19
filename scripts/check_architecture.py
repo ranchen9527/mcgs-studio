@@ -29,19 +29,38 @@ def run():
     require('new bitmap uses generic creation image',bitmap['image']=='@sys:位图_新建默认图片.png' and (root/'assets/system-library/_default/位图_新建默认图片.png').is_file())
     bitmap['image']='@sys:位图_默认图片.png';server._fixed_text_policy(source)
     require('existing bitmap image retained',bitmap['image']=='@sys:位图_默认图片.png')
-    names={p.relative_to(root).as_posix() for p in package_files(root)}
+    from check_repository import session_builds, editor_runtime_build, file_manifest
+    paths = package_files(root)
+    names = {p.relative_to(root).as_posix() for p in paths}
+    require("single-pass launch digests match independent reads", session_builds(root) == (
+        file_manifest(root, paths)["descriptor_sha256"], editor_runtime_build(root)))
     sys.path.insert(0, str(root / "assets/native-cli/scripts"))
     from mcgs_file import nf, studio_seed, table_row
     from window_props_patch import read_props
-    from wndcontrol_startup import parse
+    from wndcontrol_startup import parse, child_ids, set_children, set_startup
     from window_add import unwrap
-    seed = studio_seed((1024, 600), [dict(name="A00", size=[320,240]), dict(name="A01")], "A01")
+    seed = studio_seed((1024, 600), [dict(name="A00", size=[320,240], child=True), dict(name="A01")], "A01")
     info = nf.binary(table_row(seed, "TPCInfo")["lbContext"]).decode("utf-16le")
     require("initial seed has target resolution", info.startswith("其他型号(1024x600):1024:600:"))
     windows = [read_props(unwrap(nf.binary(row["lbObjects"]))) for row in seed["WndUser"]["rows"]]
     require("initial windows keep distinct sizes", [win["size"] for win in windows] == [[320,240],[1024,600]])
     start = parse(nf.binary(seed["WndControl"]["rows"][0]["lbObjects"]))
     require("initial startup matches requested window", start["name"] == "A01" and start["wid"] == 2)
+    master = nf.binary(seed["WndControl"]["rows"][0]["lbObjects"])
+    require("seed registers child windows", windows[0]["child"] and child_ids(master) == [1])
+    master = set_startup(master, "LongerStartup", 2)
+    master = set_children(master, {65537: True, 8: True})
+    updated = set_children(master, {1: False, 8: True, 9: True})
+    require("child list preserves unpaired ids and startup", child_ids(updated) == [65537, 8, 9]
+            and parse(master) == parse(updated) and updated[:-14] == master[:-14])
+    require("child registration is idempotent", set_children(updated, {9: True}) == updated)
+    require("rebuild drops unrelated ids", child_ids(set_children(updated, {8: True}, rebuild=True)) == [8])
+    for bad in (master[:-1], master + b"x", master[:-4] + master[-8:-4]):
+        try:
+            set_children(bad, {8: False})
+        except ValueError:
+            continue
+        raise AssertionError("Malformed child list accepted")
     require("public package ships no database", not any(name.lower().endswith(".mcp") for name in names))
     require('local project history excluded' ,'editor/projects.json' not in names)
     require('duplicate reference directory absent',not (root/'references/references').exists())

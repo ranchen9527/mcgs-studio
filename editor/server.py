@@ -19,6 +19,8 @@ BASE = Path(__file__).resolve().parent
 sys.path.insert(0, str(BASE))
 from runtime_paths import project_runtime, project_undo_history, record_failure, runtime_root, undo_snapshots
 import windows_ui
+import editor_slots as slots
+from export_job import ExportJob, Cancelled
 
 RUNTIME = runtime_root()
 SKILL_ROOT = BASE.parent               # skill 根（本文件在 <skill>/editor/ 下，自包含）
@@ -271,6 +273,7 @@ def reload_external_spec():
         _SPEC_STAMP = stamp
     return True
 # 2026-11-24 设计要求：导出分阶段真实进度——export_mcp 在各阶段打点，前端轮询 /api/export/progress
+EXPORT_JOB = ExportJob()
 EXPORT_PROGRESS = {"active": False, "stage": "", "msg": "", "pct": 0}
 
 # 2026-11-25 设计要求：AI 生成状态条——AI 逐窗写工程JSON时置 busy，前端轮询 /api/version 拿状态显示
@@ -876,6 +879,14 @@ def apply_patch(spec, body):
             raise ValueError("请先解锁构件")
         dotted = body.get("path", "")
         value = body.get("value")
+        if c is not None and dotted == "name":
+            if not isinstance(value, str) or not value.strip() or "\x00" in value:
+                raise ValueError("构件名称不能为空或包含空字符")
+            value = value.strip()
+            if any(other is not c and other["name"] == value for other in w["controls"]):
+                raise ValueError("同一窗口内构件名称不能重复")
+            if c.setdefault("_nativeControlName", ctl) == value:
+                c.pop("_nativeControlName")
         if c is not None and dotted == "text":
             from text_preview import dynamic_label
             if c.get("kind") == "输入框" or dynamic_label(c):
@@ -915,6 +926,7 @@ def apply_patch(spec, body):
                     group[group.index(ctl)] = value
     elif op == "add_control":
         obj = dict(body.get("control_obj") or {})
+        obj.pop("_nativeControlName", None)
         kind = str(obj.get("kind") or "")
         # Fill missing creation attributes from the shared policy; retain explicit caller values.
         for k, v in SERVER_DEFAULTS.get(kind, {}).items():
@@ -1262,7 +1274,7 @@ class Handler(BaseHTTPRequestHandler):
             return self._json({"ok": True, "revision": REVISION, "spec": str(SPEC), "ui_build": _ui_build(),
                                "runtime": str(RUNTIME) if RUNTIME else "",
                                "source_build": os.environ.get("MCGS_EDITOR_BUILD", ""),
-                               "pid": os.getpid(),
+                               "pid": os.getpid(), "slots": list(slots.PORTS),
                                "busy": PROJECT_DIALOG_LOCK.locked() or ai_busy_snapshot()["busy"] or (
                                    EXPORT_PROGRESS["active"] and EXPORT_PROGRESS["stage"] != "done")})
         if path == "/api/version":
@@ -1367,7 +1379,8 @@ class Handler(BaseHTTPRequestHandler):
         self._export_diagnostic = ""
         global STATE, REVISION, SPEC, CFG, HISTORY, WORK, _SPEC_STAMP, VAR_RENAMES
         u = urllib.parse.urlparse(self.path)
-        reload_external_spec()   # 防止旧 STATE 的 PATCH 整份覆盖外部改动
+        if u.path != "/api/export/cancel":
+            reload_external_spec()   # 防止旧 STATE 的 PATCH 整份覆盖外部改动
         try:
             ln = int(self.headers.get("Content-Length") or 0)
             body = json.loads(self.rfile.read(ln).decode("utf-8") or "{}") if ln else {}
@@ -1378,6 +1391,11 @@ class Handler(BaseHTTPRequestHandler):
                                        if isinstance(body.get(k), str)}
         if not isinstance(body, dict):
             return self._json({"ok": False, "error": "请求内容必须是 JSON 对象"}, 400)
+        if u.path == "/api/export/cancel":
+            # 导出持有工程锁，取消必须从独立通道送达。
+            return self._json(EXPORT_JOB.cancel(body.get("job_id"), body.get("expect_open_id")))
+        if u.path in self.export_operations:
+            self._job_id = body.get("job_id")
         if u.path in ("/api/pick_json", "/api/pick_dir"):
             return self.pick_project_path(folders=u.path == "/api/pick_dir", context=body)
         if u.path == "/api/ai/busy":
@@ -1388,7 +1406,35 @@ class Handler(BaseHTTPRequestHandler):
             text = str(body.get("text") or "").strip()[:80]
             AI_BUSY.update(busy=busy, text=text if busy else "", ts=_t.time())
             return self._json({"ok": True, "ai": ai_busy_snapshot()})
+        if u.path == "/api/project/route":
+            if project_changed(body):
+                return self._json({"ok": False, "error": "工程已切换，请重新操作"}, 409)
+            if slots.PORT not in slots.PORTS:
+                return self._json({"ok": True, "local": True})
+            endpoint = body.get("endpoint")
+            data = body.get("data")
+            if endpoint not in ("project/open", "project/create") or not isinstance(data, dict):
+                return self._json({"ok": False, "error": "无效的工程操作"}, 400)
+            target = data.get("path") if endpoint == "project/open" else None
+            states = {port: ({"spec": str(SPEC)} if port == slots.PORT else slots.status(port))
+                      for port in slots.PORTS}
+            try:
+                port = slots.choose(target, states)
+            except ValueError as exc:
+                duplicate = any(slots.same_project(target, v.get("spec")) for v in states.values())
+                return self._json({"ok": True, "blocked": str(exc), "full": not duplicate,
+                                   "projects": {} if duplicate else {k: v["spec"] for k, v in states.items() if v.get("spec") not in ("None", None, "")}})
+            if port == slots.PORT:
+                return self._json({"ok": True, "local": True})
+            if body.get("confirm") != port:
+                return self._json({"ok": True, "offer": port})
+            try:
+                return self._json(slots.forward(port, endpoint, data))
+            except (OSError, ValueError, subprocess.SubprocessError) as exc:
+                return self._json({"ok": False, "error": str(exc)}, 409)
         if u.path == "/api/open_json":
+            if slots.PORT:
+                return self._json({"ok": False, "error": "请使用打开已有项目选择原文件"}, 409)
             # 设计要求用浏览器文件选择框选工程 JSON（和选图片同款体验）：
             # 前端传文件名+内容 → 服务端存到统一项目根 <项目名>/<项目名>.json → 装载
             name = str(body.get("name") or "").strip()
@@ -1448,12 +1494,13 @@ class Handler(BaseHTTPRequestHandler):
                 path = body.get("path") if isinstance(body, dict) else None
                 if not isinstance(body, dict) or ("path" in body and (not isinstance(path, str) or not path)):
                     return self._json({"ok": False, "error": "最近项目路径无效"}, 400)
-                projects = load_projects()
-                projects["list"] = [entry for entry in projects.get("list", []) if entry != path] if path else []
-                if not path or projects.get("last") == path:
-                    projects["last"] = ""
-                save_projects(projects)
-                return self._json({"ok": True, "list": projects["list"]})
+                with slots.history_lock():
+                    projects = load_projects()
+                    projects["list"] = [entry for entry in projects.get("list", []) if entry != path] if path else []
+                    if not path or projects.get("last") == path:
+                        projects["last"] = ""
+                    save_projects(projects)
+                    return self._json({"ok": True, "list": projects["list"]})
             # 2026-11-24 空载体防护：未打开项目时，除装载/新建外的写操作一律拒绝
             if u.path not in ("/api/project/open", "/api/project/create", "/api/project/close") and SPEC is None:
                 return self._json({"ok": False, "no_project": True,
@@ -1551,13 +1598,23 @@ class Handler(BaseHTTPRequestHandler):
                     STATE, load_spec(baseline) if baseline.is_file() else STATE,
                     diff, renames, VAR_RENAMES, plan.get("agreed", {}),
                 ) if source and not plan.get("error") and body.get("bulk") is not True else []
-                unknown = False
+                if not bulk:
+                    for item in plan.get("child_repairs", []):
+                        review.append(dict(path=[item["window"], "主控窗口", "子窗口名单"],
+                                           before="未登记" if item["child"] else "已登记",
+                                           after="已登记" if item["child"] else "未登记"))
+                    for item in plan.get("replacements", []):
+                        review.append(dict(path=[item["window"], "构件", item["control"],
+                                                 f"删除{item['before']}并重建为{item['after']}"],
+                                           before=item["before"], after=item["after"]))
+                unknown = json_pending = False
                 if bulk and source and diff["comparison_ok"]:
+                    # Inspect unfiltered rows, including differences hidden by the automatic dialog.
+                    json_pending = bool(self._reconcile_pair(source, plan, diff))
                     state = comparison_state()
                     sha = plan["sha256"]
                     known = state.get("mcp_sha") == sha
                     seen = state.get("review_sha") == sha
-                    has_differences = bool(plan["rows"])
                     unknown_rows = any(row["state"] == "review" for row in plan["rows"])
                     hidden = set(plan.get("json_only", [])) | set(state.get("structure") or [])
                     if automatic and (known or seen):
@@ -1580,14 +1637,9 @@ class Handler(BaseHTTPRequestHandler):
                     if automatic and unknown:
                         published["review_sha"] = sha
                         published.setdefault("review_json_sha", plan["json_sha256"])
-                    if not published.get("json_sha"):
-                        published["pending"] = plan.get("json_changed", False)
-                        if not has_differences and not extra and not published["pending"]:
-                            published.update(json_sha=plan["json_sha256"], mcp_sha=sha,
-                                             structure=comparison_structure(STATE))
                     if published != state:
                         save_comparison(published)
-                return self._json({"ok": True, "diff": diff,
+                return self._json({"ok": True, "diff": diff, "json_pending": json_pending,
                                    "mcp_pending": mcp_pending(), "unknown_source": unknown,
                                    "source": str(source) if source else None, "deliver": str(_d),
                                    "sync": {"rows": plan["rows"], "token": plan.get("token"),
@@ -1623,6 +1675,8 @@ class Handler(BaseHTTPRequestHandler):
                 pd = str(body.get("path") or "").strip()
                 if not pd:
                     return self._json({"ok": False, "error": "缺少 path（项目目录）"}, 400)
+                if body.get("picker") and Path(pd).suffix.lower() == ".mcp" and not body.get("mcp_import"):
+                    return self._json(open_mcp_selection(Path(pd)))
                 choice = body.get("mcp_import")
                 if choice is not None:
                     if choice not in ("replace", "existing"):
@@ -1633,14 +1687,16 @@ class Handler(BaseHTTPRequestHandler):
             if u.path == "/api/project/close":
                 # 2026-11-24 设计要求：关闭当前项目 → 回到空载体（欢迎页），服务不重启。
                 STATE = None; SPEC = None; REVISION = 0
+                slots.release()
                 VAR_RENAMES = {}
                 HISTORY = (RUNTIME or BASE) / "history"; WORK = (RUNTIME or BASE) / "work"
                 CFG = {
                        "deliver": "", "baseline_spec": "", "baseline_mcp": "", "baseline_export": "",
                        "assets": "", "project": "", "project_name": "", "sync": {}}
                 try:
-                    pd = load_projects()
-                    save_projects(dict(pd, last=""))
+                    with slots.history_lock():
+                        pd = load_projects()
+                        save_projects(dict(pd, last=""))
                 except Exception:
                     pass
                 return self._json({"ok": True, "loaded": False})
@@ -1992,6 +2048,8 @@ class Handler(BaseHTTPRequestHandler):
             with LOCK:
                 if project_changed(context):
                     return self._json({"ok": False, "error": "选择文件期间工程已切换，请重新打开"}, 409)
+                if context.get("select_only"):
+                    return self._json({"ok": True, "path": str(chosen)})
                 if chosen.suffix.lower() == ".mcp":
                     return self._json(open_mcp_selection(chosen))
                 return self._json(open_project(chosen, create=False))
@@ -2083,7 +2141,8 @@ class Handler(BaseHTTPRequestHandler):
         base_path = WORK / "mcp-agreed-v1.json"
         state = comparison_state()
         agreed = load_spec(base_path) if base_path.exists() else state.get("agreed", {})
-        plan = MCP_SYNC.scan(spec, source, export, agreed, bulk=bulk, structure_base=state.get("structure"))
+        plan = MCP_SYNC.scan(spec, source, export, agreed, bulk=bulk, structure_base=state.get("structure"),
+                             pending_names=not bulk)
         if MCP_SYNC.fingerprint(source) != plan["sha256"] or MCP_SYNC.fingerprint(SPEC) != json_sha:
             raise ValueError("工程 JSON 或 MCP 已变化，请重新核对")
         plan["json_sha256"] = json_sha
@@ -2096,6 +2155,35 @@ class Handler(BaseHTTPRequestHandler):
             save_comparison({**state, "agreed": verified})
             agreed = verified
         return plan, export, agreed
+
+    def _reconcile_pair(self, source, plan, diff):
+        """Advance the export snapshot only after a complete, current bulk comparison."""
+        if plan.get("error") or not diff["comparison_ok"] or source != mcp_source(paired_only=True):
+            return False
+        state = comparison_state()
+        pending = bool(plan["json_changed"] or plan["renames"] or VAR_RENAMES)
+        different = bool(plan["rows"] or any(diff[k]["only_json"] or diff[k]["only_mcp"]
+                                             for k in ("windows", "controls", "variables")))
+        snapshot = Path(CFG["baseline_spec"])
+        previous = load_spec(snapshot) if snapshot.is_file() else None
+        if not pending and not different and previous is not None:
+            pending = bool(MCP_SYNC.incremental_review(
+                STATE, previous, diff, {}, {}, plan["agreed"], verified_only=True))
+        if MCP_SYNC.fingerprint(source) != plan["sha256"] or MCP_SYNC.fingerprint(SPEC) != plan["json_sha256"]:
+            raise ValueError("核对期间工程 JSON 或 MCP 已变化，请刷新后重试")
+        if pending or different:
+            if pending and not state.get("pending"):
+                save_comparison({**state, "pending": True})
+            return pending and not plan["rows"]
+        fresh = dict(json_sha=plan["json_sha256"], mcp_sha=plan["sha256"], pending=False,
+                     structure=comparison_structure(STATE), agreed=plan["agreed"])
+        if previous != STATE:
+            atomic_write(snapshot, STATE)
+        if state.get("agreed") != fresh["agreed"] or not (WORK / "mcp-agreed-v1.json").is_file():
+            atomic_write(WORK / "mcp-agreed-v1.json", fresh["agreed"])
+        if state != fresh:
+            save_comparison(fresh)
+        return False
 
     def _remember_mcp(self, agreed, *, replace=False):
         path = WORK / "mcp-agreed-v1.json"
@@ -2162,7 +2250,6 @@ class Handler(BaseHTTPRequestHandler):
         if MCP_SYNC.fingerprint(source) != plan["sha256"] or MCP_SYNC.fingerprint(SPEC) != plan["json_sha256"]:
             raise ValueError("工程 JSON 或 MCP 已变化，请刷新差异")
         previous_renames = VAR_RENAMES.copy()
-        was_pending = mcp_pending()
         save_editor_change(new, previous_renames=previous_renames)
         if bulk and "variables" in sections:
             for row in rows:
@@ -2171,9 +2258,12 @@ class Handler(BaseHTTPRequestHandler):
         result = {"ok": True, "revision": REVISION, "count": len(rows)}
         try:
             self._remember_mcp(check["agreed"])
-            if not was_pending:
-                save_comparison({**comparison_state(), "json_sha": MCP_SYNC.fingerprint(SPEC)})
-        except OSError as error:
+            # Re-read all sections, even when the user selected only a subset.
+            remaining, _, _ = self._mcp_plan(source, bulk=True)
+            if remaining["sha256"] != plan["sha256"]:
+                raise ValueError("同步后 MCP 已变化，请重新核对")
+            self._reconcile_pair(source, remaining, diff_spec_mcp(STATE, source))
+        except (OSError, ValueError, RuntimeError) as error:
             result["warning"] = "JSON 已同步，保存比较基线失败：" + str(error)
         return result
 
@@ -2184,6 +2274,23 @@ class Handler(BaseHTTPRequestHandler):
         return result
 
     def export_mcp(self, mode=None, confirmed=False, deliver_override=None, sync=None):
+        deliver = Path(deliver_override or CFG.get("deliver") or (WORK / "exported.mcp")).resolve()
+        handles = []
+        EXPORT_JOB.begin(getattr(self, "_job_id", None), CFG.get("open_id"))
+        try:
+            slots.check_root(deliver)
+            if SPEC and deliver != SPEC.with_suffix(".mcp"):
+                if deliver.suffix.lower() != ".mcp":
+                    return export_feedback.failure("check", "目标文件须为 MCP。", "请选择 MCP 文件。")
+                slots.claim(deliver.with_suffix(".json"), handles)
+            return self._export_locked(mode, confirmed, deliver_override, sync)
+        except ValueError as exc:
+            return export_feedback.failure("check", str(exc), "请核对工程和目标文件。")
+        finally:
+            EXPORT_JOB.finish()
+            slots.release(handles)
+
+    def _export_locked(self, mode, confirmed, deliver_override, sync):
         global STATE, REVISION, _SPEC_STAMP
         source = mcp_source()
         mode = mode or ("fast" if source else "full")
@@ -2225,12 +2332,13 @@ class Handler(BaseHTTPRequestHandler):
             _export_progress(stage, "正在核对 MCP…", 20)
             if mode == "fast":
                 plan, export, agreed = self._mcp_plan(source)
+                EXPORT_JOB.check()
                 choices = (sync or {}).get("items") or []
                 if sync is not None and sync.get("token") != plan["token"]:
                     raise ValueError("工程 JSON 或 MCP 已变化，请刷新差异")
-                if plan["deletions"] and (not confirmed or sync is None):
+                if (plan["deletions"] or plan["replacements"]) and (not confirmed or sync is None):
                     EXPORT_PROGRESS.update(active=False)
-                    return export_feedback.failure(stage, "本次增量会删除 MCP 多出的构件。",
+                    return export_feedback.failure(stage, "本次增量会删除多余构件或重建同名异型构件。",
                                                    "核对删除清单后再确认。", need_confirm=True)
                 MCP_SYNC.choose(plan, set(choices))
                 stage = "spec"
@@ -2258,11 +2366,10 @@ class Handler(BaseHTTPRequestHandler):
                 cmd += ["--assets", CFG["assets"]]
             stage = "write"
             _export_progress(stage, "正在生成 MCP…", 45)
-            process = subprocess.run([sys.executable, "-B", "-X", "utf8", *cmd], capture_output=True,
-                                     encoding="utf-8", errors="replace", timeout=600,
-                                     creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
+            process = EXPORT_JOB.run([sys.executable, "-B", "-X", "utf8", *cmd])
             if process.returncode:
                 raise RuntimeError((process.stderr or process.stdout)[-12000:])
+            EXPORT_JOB.check()
             stage = "verify"
             _export_progress(stage, "正在回读核验 MCP…", 85)
             report = json.loads(process.stdout[process.stdout.find("{"):])
@@ -2278,6 +2385,7 @@ class Handler(BaseHTTPRequestHandler):
             for window in paired["windows"]:
                 for control in window["controls"]:
                     control.pop("_nativeMemberBaseline", None)
+                    control.pop("_nativeControlName", None)
             if mode == "full":
                 if source:
                     existing = {row["name"] for row in MCP_SYNC.C.read_mcp_variables(source)
@@ -2292,6 +2400,7 @@ class Handler(BaseHTTPRequestHandler):
                             raise ValueError("无法删除完整重建中剩余的 MCP 独有变量")
                         os.replace(trimmed, staged)
                         export = MCP_SYNC.inspect(staged, out)
+                        MCP_SYNC.C.verify_control_names(paired, export)
                         if set(removed) & {row["name"] for row in MCP_SYNC.C.read_mcp_variables(staged)}:
                             raise ValueError("完整重建反读发现仍有 MCP 独有变量")
                         report["final_export"] = str(export)
@@ -2303,6 +2412,7 @@ class Handler(BaseHTTPRequestHandler):
                 raise ValueError("转换期间工程 JSON 已变化，请重新核对")
             if error := source_build_error():
                 raise ValueError(error)
+            EXPORT_JOB.publish()
             stage = "publish"
             _export_progress(stage, "正在保存目标 MCP…", 95)
             backup_project = SPEC.parent if mode == "full" else None
@@ -2334,6 +2444,9 @@ class Handler(BaseHTTPRequestHandler):
             _export_progress("done", "导出完成", 100)
             CFG["last_export"] = str(deliver)
             return {"ok": True, "mode": label, "deliver": str(deliver), "report": report}
+        except Cancelled:
+            EXPORT_PROGRESS.update(active=False, stage="cancelled", msg="已取消导出", failed=False)
+            return {"ok": False, "cancelled": True, "error": "已取消"}
         except Exception as error:
             return self._export_failed(stage, error)
 
@@ -2519,7 +2632,22 @@ def open_mcp_selection(source, *, choice=None, token=None):
     return open_project(source, create=False, replace_token=token if choice == "replace" else None)
 
 
-def open_project(project_dir: Path, spec_override: Path | None = None, create: bool = True,
+def open_project(project_dir, spec_override=None, create=True, **options):
+    if slots.PORT and SPEC is not None:
+        reason = ("工程已打开，禁止重复打开" if slots.same_project(spec_override or project_dir, SPEC)
+                  else "当前端口已有工程，请先关闭或使用另一空闲端口")
+        return {"ok": False, "error": reason}
+    try:
+        slots.check_root(spec_override or project_dir)
+        return _load_project(project_dir, spec_override, create, **options)
+    except (OSError, ValueError) as exc:
+        return {"ok": False, "error": str(exc)}
+    finally:
+        if SPEC is None:
+            slots.release()
+
+
+def _load_project(project_dir: Path, spec_override: Path | None = None, create: bool = True,
                  *, name_for_create: str | None = None, resolution=(800, 480), replace_token=None):
     """Load a project from a directory or an explicit JSON or MCP path."""
     global SPEC, STATE, REVISION, CFG, HISTORY, WORK, _SPEC_STAMP, LAST_EDIT_GROUP
@@ -2533,6 +2661,8 @@ def open_project(project_dir: Path, spec_override: Path | None = None, create: b
         elif suffix == ".mcp":
             native_source = project_dir
             spec_override, project_dir = native_source.with_suffix(".json"), native_source.parent
+    if spec_override is not None:
+        slots.claim(Path(spec_override))
     previous = None
     if native_source and (replace_token or not spec_override.exists()):
         try:
@@ -2567,9 +2697,10 @@ def open_project(project_dir: Path, spec_override: Path | None = None, create: b
         if not spec_path.exists() and name_for_create is None:
             candidates = [p for p in project_dir.iterdir() if p.is_file() and p.suffix.lower() == ".mcp"]
             if len(candidates) == 1:
-                return open_project(candidates[0], create=False)
+                return _load_project(candidates[0], create=False)
             if len(candidates) > 1:
                 return {"ok": False, "error": "目录有多个 MCP，请明确选择要导入的文件"}
+        slots.claim(spec_path)
         if not spec_path.exists():
             if create:
                 # 新项目：给一份**完整骨架**工程JSON（2026-11-25 修复）
@@ -2657,11 +2788,12 @@ def open_project(project_dir: Path, spec_override: Path | None = None, create: b
            "sync": {}, "auto_mcp_pending": True, "opened_json_sha": MCP_SYNC.fingerprint(SPEC)}
     # 记忆最近项目
     try:
-        pd = load_projects()
-        recent = str(spec_path if named_file else project_dir)
-        pl = [p for p in pd.get("list", []) if p != recent]
-        pl.insert(0, recent)
-        save_projects(dict(pd, last=recent, list=pl[:20]))
+        with slots.history_lock():
+            pd = load_projects()
+            recent = str(spec_path if named_file else project_dir)
+            pl = [p for p in pd.get("list", []) if p != recent]
+            pl.insert(0, recent)
+            save_projects(dict(pd, last=recent, list=pl[:20]))
     except Exception:
         pass
     return {"ok": True, "project": str(project_dir), "name": name,
@@ -2877,6 +3009,7 @@ def main():
     ap.add_argument("--baseline-mcp", default="", help="既有成品 MCP；配了则走快档 edit")
     ap.add_argument("--baseline-export", default="", help="成品 MCP 的离线导出目录")
     args = ap.parse_args()
+    slots.PORT = args.port
     if args.project:
         _proj = Path(args.project)
         _spec_override = None
@@ -2897,6 +3030,7 @@ def main():
     elif args.spec:
         # 兼容旧 --spec 参数
         SPEC = Path(args.spec).resolve()
+        slots.claim(SPEC)
         STATE = load_project_file(SPEC)
         runtime = project_runtime(SPEC.parent, SPEC)
         HISTORY = project_undo_history(SPEC)

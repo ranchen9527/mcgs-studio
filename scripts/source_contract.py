@@ -12,7 +12,7 @@ VARIABLE_TYPES={'整数':'整数','int':'整数','integer':'整数','开关':'�
 OUTPUT_TYPES={'number':'number','int':'number','float':'number','switch':'switch','string':'string'}
 COLOR_FIELDS={'fill','border','color','bg','textColor','oddBg','evenBg'}
 CURVE_KINDS=("实时曲线","历史曲线")
-CURVE_SOURCE_FIELDS={"name","kind","rect","z","template","locked"}
+CURVE_SOURCE_FIELDS={"_nativeControlName","name","kind","rect","z","template","locked"}
 
 class ContractError(ValueError):pass
 
@@ -228,6 +228,16 @@ def normalize(spec):
                 from label_output_format import numeric_format
                 try:numeric_format(c)
                 except ValueError as error:fail(cp,str(error))
+                if 'maxSignificantDigits' in c and not c.get('naturalDecimal',True):
+                    c['maxSignificantDigits']=0
+            if kind=='输入框':
+                for key,low,high in (('maxSignificantDigits',0,16),('minIntegerDigits',1,16),('decimals',0,6)):
+                    if key in c and (type(c[key]) is not int or not low<=c[key]<=high):
+                        fail(cp+'.'+key,f'须为 {low}..{high} 的整数')
+                if 'naturalDecimal' in c and type(c['naturalDecimal']) is not bool:
+                    fail(cp+'.naturalDecimal','须为布尔值')
+                if 'maxSignificantDigits' in c and not c.get('naturalDecimal',True):
+                    c['maxSignificantDigits']=0
             if kind in ('标签', '输入框'):
                 if 'showUnit' in c and type(c['showUnit']) is not bool:
                     fail(cp+'.showUnit', '须为布尔值')
@@ -237,6 +247,16 @@ def normalize(spec):
                     fail(cp+'.previewMode', '须为 auto 或 manual')
                 if 'previewSample' in c and (not isinstance(c['previewSample'], str) or '\0' in c['previewSample']):
                     fail(cp+'.previewSample', '样值须为不含空字符的文本')
+        names = set()
+        for c in w["controls"]:
+            if "name" in c:
+                name = c["name"]
+                if not isinstance(name, str) or not name.strip() or "\x00" in name or name in names:
+                    fail(path, "构件名称无效或同窗重名")
+                names.add(name)
+        for c in w["controls"]:
+            if c.get("unitLabel") and c["unitLabel"] not in names:
+                fail(path, "单位标签引用不存在：" + str(c["unitLabel"]))
         if "editorGroups" in w:
             group_path = path + ".editorGroups"
             available = {c.get("name") for c in w["controls"]

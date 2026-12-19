@@ -28,7 +28,7 @@ import native_format as nf
 from mcs_input_text import InputRecord
 from mcs_window_archive import ControlRecord
 from mcgs_templates_336 import CONTROL_MODULES, VARIABLE_RECORDS
-from wndcontrol_startup import set_startup
+from wndcontrol_startup import set_children, set_startup
 
 if hasattr(sys.stdout, "reconfigure"):
     sys.stdout.reconfigure(encoding="utf-8")
@@ -397,39 +397,24 @@ def create_verified(path, data):
 
 
 def studio_seed(resolution, windows, start):
-    from window_add import DEFAULT_BG, DEFAULT_NOTE, default_record, make_window_blob, verify_window
-    from window_props_patch import encode_bg
+    from window_add import window_records
 
     data = project_seed(resolution)
     rows = data["WndUser"]["rows"]
-    ids = {win["name"]: i for i, win in enumerate(windows, 1)}
-    if len(ids) != len(windows):
-        raise ValueError("窗口名称重复")
     rows.clear()
-    for win in windows:
-        name = win["name"]
-        ident = ids[name]
-        ref = win.get("refWindow", win.get("refPublic"))
-        if isinstance(ref, dict):
-            ref = ref.get("name")
-        if ref and ref not in ids:
-            raise ValueError("公共窗口不存在：" + ref)
-        bg = win.get("bg")
-        mode = win.get("childMode")
-        raw = make_window_blob(default_record(first=ident == 1), name=name,
-                               size=win.get("size") or resolution, new_id=ident,
-                               bg=DEFAULT_BG if bg is None else encode_bg(bg),
-                               child=bool(win.get("child")), child_mode=1 if mode is None else mode,
-                               ref_public=ids.get(ref))
-        verify_window(raw, ident, name)
-        rows.append(dict(iID=ident, strName=name, strNote=str(win.get("note", DEFAULT_NOTE) or ""),
+    ids = {}
+    for ident, name, note, raw in window_records(windows, resolution):
+        ids[name] = ident
+        rows.append(dict(iID=ident, strName=name, strNote=note,
                          lbObjects=nf.wrap(raw), iDeleteFlag=0, iCompileFlag=0))
     if windows:
         name = start or windows[0]["name"]
         if name not in ids:
             raise ValueError("启动窗口不存在：" + name)
         root = only_one(data["WndControl"]["rows"], "主控窗口")
-        root["lbObjects"] = nf.wrap(set_startup(nf.binary(root["lbObjects"]), name, ids[name]))
+        master = set_startup(nf.binary(root["lbObjects"]), name, ids[name])
+        flags = {ids[win["name"]]: bool(win.get("child")) for win in windows}
+        root["lbObjects"] = nf.wrap(set_children(master, flags, rebuild=True))
     return data
 
 

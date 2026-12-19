@@ -205,7 +205,8 @@ def prepare(export, index, row, archive, name, *, occupied_extra=(), child_names
             while f"{prefix}{suffix}" in reserved:
                 suffix += 1
             candidate = f"{prefix}{suffix}"
-        envelope.name.value = candidate
+        from label_create import rename_control
+        envelope = rename_control(envelope, candidate)
         occupied.add(candidate)
         reserved.add(candidate)
         result.append(envelope.to_record())

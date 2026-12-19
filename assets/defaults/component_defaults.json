@@ -1,5 +1,5 @@
 {
- "source": "Mcgs Studio 3.3.6 构件记录（按工程格式整理）",
+ "source": "作者自建 MCP 工程的构件默认值（适配 McgsPro 3.3.6）",
  "version": "3.3.6",
  "kinds": {
   "位图": {

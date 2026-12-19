@@ -106,8 +106,11 @@ def sync_page(url, port, started, directory, requested):
         last_connected = live.stat().st_mtime_ns // 1_000_000
     except FileNotFoundError:
         last_connected = 0
-    if desktop_tab(port, last_connected) or wait_for_page(url, 2.5 if started else .4):
-        return
+    # A fresh service with no previous browser request has no page to reconnect.
+    if not started or last_connected or stamp.exists():
+        deadline = time.monotonic() + (2.5 if started else .4)
+        if desktop_tab(port, last_connected) or wait_for_page(url, max(0, deadline - time.monotonic())):
+            return
     if webbrowser.open(url):
         stamp.touch()
         # Keep simultaneous entry points serialized until the document registers.

@@ -1296,7 +1296,7 @@ def create_patch(export, spec, output):
                 allowed = {'0x5025': {'binding', 'minimum', 'maximum', 'unit', 'text_color',
                                       'align', 'valign', 'font', 'fill', 'border', 'image',
                                       'format', 'password', 'enabled_expression',
-                                      'natural_decimal', 'decimals'},
+                                      'natural_decimal', 'input_digits', 'decimals', 'round_half'},
                            '0x5027': {'text', 'text_color', 'align', 'font', 'fill', 'border',
                                       'image', 'press_source', 'release_source'}}.get(
                                       '0x%04x' % kind_id, set())

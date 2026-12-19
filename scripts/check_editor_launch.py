@@ -15,8 +15,33 @@ import editor_pages as pages
 
 def check(runtime):
     results = []
+    from editor_slots import choose
+    first = runtime / "first" / "panel.json"
+    second = runtime / "second" / "panel.json"
+    states = {8888: {}, 8889: {}}
+    assert choose(first, states) == 8888
+    states[8888] = {"spec": str(first)}
+    assert choose(second, states) == 8889
+    for path in (first, first.with_suffix(".mcp")):
+        try:
+            choose(path, states)
+        except ValueError as error:
+            assert "重复" in str(error)
+        else:
+            raise AssertionError("duplicate project accepted")
+    states[8889] = {"spec": str(second)}
+    try:
+        choose(runtime / "third.json", states)
+    except ValueError as error:
+        assert "关闭" in str(error)
+    else:
+        raise AssertionError("third project accepted")
+    states[8888] = {"spec": "None"}
+    assert choose(first, states) == 8888
+    results.append("primary_backup_duplicate_and_capacity")
     for no_open in (False, True):
         process = Mock()
+        process.poll.return_value = None
         saved = sys.stdout, sys.stderr
         args = ["launch.py", "--background"] + (["--no-open"] if no_open else [])
         try:
@@ -63,6 +88,17 @@ def check(runtime):
         opened.assert_not_called()
         results.append("sleeping_tab_reused")
         sleeping.return_value = False
+        fresh = runtime / "fresh"
+        fresh.mkdir()
+        sleeping.reset_mock()
+        wait.reset_mock()
+        pages.sync_page(url, 8888, True, fresh, time.time_ns())
+        sleeping.assert_not_called()
+        opened.assert_called_once_with(url)
+        wait.assert_called_once_with(url, 4)
+        opened.reset_mock()
+        results.append("first_open_no_reconnect_delay")
+        (runtime / "page-8888.live").touch()
         wait.return_value = True
         pages.sync_page(url, 8888, True, runtime, time.time_ns())
         opened.assert_not_called()

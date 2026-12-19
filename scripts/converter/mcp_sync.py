@@ -15,7 +15,7 @@ import convert as C
 from incremental_windows import names_by_id, rename_baseline, rename_targets, window_targets
 sys.path.insert(0, str(C.NATIVE_TOOL.parent))
 sys.path.insert(0, str(C.NATIVE_TOOL.parent / "native"))
-from label_output_format import FORMAT_KEYS, numeric_format, output_fields
+from label_output_format import FORMAT_KEYS, decode_numeric_format, numeric_format, output_fields
 from mcp_backup import backup_mcp
 from native_tool import pro_format
 from variable_properties import GROUP_SPACE_DEFAULT, SETTINGS, group_save_values, normalize
@@ -171,12 +171,9 @@ def label_source(control):
     value = dict(showOutput=True, expression=expression, outputType=("switch", "number", "string")[fields[0]])
     if fields[0] == 0:
         value.update(offText=control.get("offText", "关"), onText=control.get("onText", "开"))
-    if fields[0] == 1 and fields[2] != 0 and (fmt := numeric_format(control)):
-        mode = fmt["numeric_format"]["format"]
-        value.update(numberFormat=3 if mode == 0xffffffff else mode,
-                     minIntegerDigits=fields[2], naturalDecimal=fields[1] == 0xffffffff,
-                     decimals=2 if fields[1] == 0xffffffff else fields[1],
-                     roundHalf=bool(fmt["numeric_format"]["round_half"]))
+    if fields[0] == 1:
+        fmt = (numeric_format(control) or numeric_format({"numberFormat": 3}))["numeric_format"]
+        value.update(decode_numeric_format(fmt["format"], fields[1], fields[2], fmt["round_half"]))
     return value
 
 
@@ -205,15 +202,9 @@ def label_native(record):
         # Compare the active radix and width without rewriting those saved settings.
         if raw[5] in (0, 1, 2):
             decimals = 0
-        if (raw[5], decimals, digits) != (0xffffffff, 0xffffffff, 0):
-            value.update(numberFormat=3 if raw[5] == 0xffffffff else raw[5],
-                         minIntegerDigits=digits, naturalDecimal=decimals == 0xffffffff,
-                         decimals=2 if decimals == 0xffffffff else decimals, roundHalf=raw[5] == 0xffffffff and bool(raw[4]))
+        value.update(decode_numeric_format(raw[5], decimals, digits,
+                                           raw[4] if decimals != 0xffffffff and raw[5] == 0xffffffff else 0))
     try:
-        # Surface the old explicit 1 as an actual, repairable difference.
-        # Normalizing both sides here would hide the wrong native encoding.
-        if mode == 1 and (raw[5], decimals, digits, raw[4]) == (0xffffffff, 0xffffffff, 1, 0):
-            return value
         return value if label_source(value) == value else UNKNOWN
     except (ValueError, KeyError):
         return UNKNOWN
@@ -257,7 +248,7 @@ def variable_source(value):
     return normalized
 
 
-def scan(spec, mcp, export_dir, base=None, *, variables=True, bulk=False, structure_base=None):
+def scan(spec, mcp, export_dir, base=None, *, variables=True, bulk=False, structure_base=None, pending_names=False):
     """Return read-only differences and fields proven equal in the actual file."""
     from 原生界面样式 import CommonEnvelope, GroupArchive, simple_brush_preview, split_static_group
 
@@ -267,7 +258,7 @@ def scan(spec, mcp, export_dir, base=None, *, variables=True, bulk=False, struct
     native_rows = C.read_mcp_variables(mcp)
     variable_ids = {r["name"]: r["id"] for r in native_rows}
     source_kinds = {v["name"]: C._TYPE_KIND.get(v.get("type")) for v in spec.get("variables", [])}
-    agreed, diffs, deletions = {}, [], []
+    agreed, diffs, deletions, replacements = {}, [], [], []
     base = base or {}
     base_objects = None if structure_base is None else set(structure_base)
 
@@ -454,6 +445,13 @@ def scan(spec, mcp, export_dir, base=None, *, variables=True, bulk=False, struct
     except (ValueError, UnicodeError, struct.error):
         startup = None
     startup = renames.get(startup, startup)
+    child_repairs = []
+    registered = None
+    if not bulk:
+        from wndcontrol_startup import child_ids
+        master = next((r for r in idx["rows"] if r["table"] == "WndControl" and r.get("iID") == 1), None)
+        if master:
+            registered = set(child_ids((export_dir / master["lbObjects"]["file"]).read_bytes()))
     extra_windows = set(wins) - {actual_name.get(name, name) for name in window_names}
     importable_names = set()
     if extra_windows:
@@ -496,6 +494,9 @@ def scan(spec, mcp, export_dir, base=None, *, variables=True, bulk=False, struct
                 if native_child["child"]:
                     native_child["childMode"] = props["childMode"]
                 compare([*path, "child"], desired_child, native_child, import_only=True)
+                if (registered is not None and "child" in window and desired_child["child"] == props["child"]
+                        and (wins[old] in registered) != props["child"]):
+                    child_repairs.append(dict(window=name, child=props["child"]))
             ref_id = props["refPublicId"]
             ref = "" if ref_id is None else windows_by_id.get(ref_id)
             if ref == "" or ref in window_names or bulk and ref in importable_names:
@@ -515,6 +516,19 @@ def scan(spec, mcp, export_dir, base=None, *, variables=True, bulk=False, struct
                 uncertain = True
                 continue
             by_name.setdefault(env.name.value, []).append((rec, env, position))
+        if pending_names:
+            # 仅导出前按原身份匹配。最终回读必须检查文件中真实的名称。
+            aliases = {}
+            for ctl in controls:
+                source = ctl.get("_nativeControlName")
+                if source and source in by_name:
+                    if source in aliases:
+                        raise ValueError(f"重复使用原构件名：{name}/{source}")
+                    aliases[source] = ctl["name"]
+            mapped = {aliases.get(key, key): value for key, value in by_name.items()}
+            if len(mapped) != len(by_name):
+                raise ValueError(f"窗口 {name} 改名后重名")
+            by_name = mapped
         source_names = Counter(ctl["name"] for ctl in controls)
         if not uncertain and all(value == 1 for value in source_names.values()) and all(
             len(value) == 1 for value in by_name.values()
@@ -543,6 +557,15 @@ def scan(spec, mcp, export_dir, base=None, *, variables=True, bulk=False, struct
                     structural([*cpath, "controlObject"], True, None, "remove")
                     diffs[-1]["kind"] = kind
                 continue
+            if len(matches) == 1 and not bulk:
+                record = matches[0][0]
+                kinds = C.KIND_TYPE | SP.PANEL_TYPES | SP.PLUGIN_KINDS
+                if kind in kinds and not SP.matches_control(kind, record, C.KIND_TYPE):
+                    old_kind = next((k for k in kinds if SP.matches_control(k, record, C.KIND_TYPE)), None)
+                    if not old_kind:
+                        raise ValueError(f"{name}/{ctl['name']} 的原生类型无法安全替换，请先核对原工程")
+                    replacements.append(dict(window=name, control=ctl["name"], before=old_kind, after=kind))
+                    continue
             if bulk and len(matches) == 1:
                 record, envelope, position = matches[0]
                 source_group = kind in ("type_5039", "type_503a")
@@ -662,11 +685,11 @@ def scan(spec, mcp, export_dir, base=None, *, variables=True, bulk=False, struct
         # A verified JSON-only edit stays pending for export. Structural MCP
         # changes use their own rows and remain available for full sync.
         diffs = [row for row in diffs if row["state"] != "json"]
-    return {"sha256": sha, "agreed": agreed, "rows": diffs, "renames": renames, "deletions": deletions,
+    return {"sha256": sha, "agreed": agreed, "rows": diffs, "renames": renames, "deletions": deletions, "replacements": replacements, "child_repairs": child_repairs,
             "json_changed": bool(json_only), "json_only": json_only}
 
 
-def incremental_review(spec, baseline, diff, renames, variable_renames, agreed):
+def incremental_review(spec, baseline, diff, renames, variable_renames, agreed, *, verified_only=False):
     """List JSON-side candidates handled outside the selectable MCP field adapters."""
     previous = rename_baseline(baseline, renames)
     old_windows = {w["name"]: w for w in previous["windows"]}
@@ -732,6 +755,16 @@ def incremental_review(spec, baseline, diff, renames, variable_renames, agreed):
             if not C.diff_controls({k: v for k, v in control.items() if k not in managed},
                                    {k: v for k, v in before.items() if k not in managed}):
                 continue
+            if verified_only:
+                # A fresh bulk scan can prove changes against an older export snapshot equal.
+                prefix = ["control", name, ctl]
+                if not before and row_key([*prefix, "controlObject"]) in agreed:
+                    continue
+                managed = managed | {k for k in before.keys() | control.keys()
+                                     if row_key([*prefix, k]) in agreed}
+                for group, keys in SP.COMPOUND_FIELDS.items():
+                    if row_key([*prefix, group]) in agreed:
+                        managed.update(keys)
             for field in sorted((before.keys() | control.keys()) - managed - {"kind", "name", "z"}):
                 if row_key(["control", name, ctl, field]) in agreed:
                     continue

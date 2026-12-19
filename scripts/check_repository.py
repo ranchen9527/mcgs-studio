@@ -176,24 +176,33 @@ def file_manifest(root: Path, paths: list[Path]) -> dict:
         seen.add(rel.casefold())
         raw = path.read_bytes()
         rows.append({'file': rel, 'bytes': len(raw), 'sha256': hashlib.sha256(raw).hexdigest()})
-    descriptor = ''.join(f"{r['file']}\0{r['sha256']}\n" for r in rows).encode('utf-8')
     return {'schema': 1, 'self_excluded': True, 'file_count': len(rows), 'runtime_excluded': sorted(RUNTIME_FILES),
-            'descriptor_sha256': hashlib.sha256(descriptor).hexdigest(), 'files': rows}
+            'descriptor_sha256': descriptor_sha(rows), 'files': rows}
+
+
+def descriptor_sha(rows):
+    descriptor = ''.join(f"{r['file']}\0{r['sha256']}\n" for r in rows)
+    return hashlib.sha256(descriptor.encode("utf-8")).hexdigest()
+
+
+def runtime_file(relative):
+    return relative == "run.ps1" or (
+        relative.startswith(("editor/", "scripts/", "assets/"))
+        and not relative.startswith(("editor/static/", "scripts/tests/"))
+        and not relative.lower().endswith(".md"))
 
 
 def editor_runtime_build(root: Path, paths: list[Path] | None = None) -> str:
-    """Fingerprint service, conversion, and native inputs independently of packaging."""
-    files = package_files(root) if paths is None else paths
-    runtime = []
-    for path in files:
-        relative = path.relative_to(root).as_posix()
-        if relative.startswith(("editor/static/", "references/", "scripts/tests/")):
-            continue
-        if relative.startswith(("editor/", "scripts/", "assets/")) and path.suffix.lower() != ".md":
-            runtime.append(path)
-        elif relative == "run.ps1":
-            runtime.append(path)
-    return file_manifest(root, runtime)["descriptor_sha256"]
+    """Recheck live runtime files independently of any stored manifest."""
+    paths = package_files(root) if paths is None else paths
+    return file_manifest(root, [p for p in paths if runtime_file(p.relative_to(root).as_posix())])["descriptor_sha256"]
+
+
+def session_builds(root: Path):
+    """Derive both launch digests from the same fresh read of each file."""
+    manifest = file_manifest(root, package_files(root))
+    runtime = descriptor_sha(row for row in manifest["files"] if runtime_file(row["file"]))
+    return manifest["descriptor_sha256"], runtime
 
 
 def markdown_without_code(text: str) -> str:
